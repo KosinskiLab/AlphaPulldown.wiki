@@ -1,10 +1,4 @@
-# Alphafold Databases
-For the standard MSA and features calculation, AlphaPulldown requires genetic databases. Check if you have downloaded the necessary parameters and databases (e.g., BFD, MGnify, etc.) as instructed in [AlphaFold's documentation](https://github.com/KosinskiLab/alphafold). You should have a directory structured as follows:
-
-<details>
-<summary>
-<b>Databases directory</b>
-</summary>
+For the standard MSA and features calculation, AlphaPulldown requires genetic databases. Check if you have downloaded the necessary parameters and databases (e.g., BFD, MGnify, etc.) as instructed in [AlphaFold's documentation](https://github.com/KosinskiLab/alphafold). You should have a directory for databases structured as follows:
    
 ```plaintext
 alphafold_database/                             # Total: ~ 2.2 TB (download: 438 GB)
@@ -35,7 +29,8 @@ alphafold_database/                             # Total: ~ 2.2 TB (download: 438
    uniref90/                              # ~ 58 GB (download: 29.7 GB)
        uniref90.fasta
 ```
-</details>
+
+***
 
 > [!NOTE]
 > Uniclust30 is the version of the database generated before 2019, UniRef30 is the one generated after 2019. Please note that AlphaPulldown is using UniRef30_2023_02 by default. This version can be downloaded by [this script](https://github.com/KosinskiLab/alphafold/blob/main/scripts/download_uniref30.sh). Alternatively, please overwrite the default path to the uniref30 database using the --uniref30_database_path flag of create_individual_features.py.
