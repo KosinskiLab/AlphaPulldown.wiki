@@ -274,7 +274,7 @@ If you run AlphaPulldown on a computer cluster, you may want to execute feature 
 
 ### Input
 
-For the following example, we will use [`example_2_sequences.fasta`](../example_data/example_2_sequences.fasta) as input. 
+For the following example, we will use [`example_2_sequences.fasta`](https://github.com/KosinskiLab/AlphaPulldown/blob/main/manuals/example_data/example_2_sequences.fasta) as input. 
 
 ### Script Execution
 
@@ -707,7 +707,7 @@ If you run AlphaPulldown on a computer cluster, you may want to execute feature 
 
 ### Input
 
-For this step, you need an example input file: [`custom_mode.txt`](../example_data/custom_mode.txt) and features (`.pkl`) files generated in the previous step [1.2. Example run with SLURM (EMBL cluster)](https://github.com/KosinskiLab/AlphaPulldown/wiki/Run-AlphaPulldown-Python-Command-Line-Interface#12-example-bash-scripts-for-slurm-embl-cluster).
+For this step, you need an example input file: [`custom_mode.txt`](https://github.com/KosinskiLab/AlphaPulldown/blob/main/manuals/example_data/custom_mode.txt) and features (`.pkl`) files generated in the previous step [1.2. Example run with SLURM (EMBL cluster)](https://github.com/KosinskiLab/AlphaPulldown/wiki/Run-AlphaPulldown-Python-Command-Line-Interface#12-example-bash-scripts-for-slurm-embl-cluster).
 
 ### Script Execution
 
