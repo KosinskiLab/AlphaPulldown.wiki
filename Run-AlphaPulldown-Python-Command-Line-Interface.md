@@ -1,7 +1,7 @@
 AlphaPulldown can be used as a set of scripts for every particular step. 
-1. [`create_individual_features.py`](#1-compute-multiple-sequence-alignment-msa-and-template-features-cpu-stage): Generates multiple sequence alignments (MSA), identifies structural templates, and stores the results in monomeric feature `.pkl` files.
-2. [`run_multimer_jobs.py`](#2-predict-structures-gpu-stage): Executes the prediction of structures.
-3. [`create_notebook.py`](#create-jupyter-notebook) and [`alpha-analysis.sif`](#create-results-table): Prepares an interactive Jupyter Notebook and a Results Table, respectively.
+1. [`create_individual_features.py`](https://github.com/KosinskiLab/AlphaPulldown/wiki/Run-AlphaPulldown-Python-Command-Line-Interface#1-compute-multiple-sequence-alignment-msa-and-template-features-cpu-stage): Generates multiple sequence alignments (MSA), identifies structural templates, and stores the results in monomeric feature `.pkl` files.
+2. [`run_multimer_jobs.py`](https://github.com/KosinskiLab/AlphaPulldown/wiki/Run-AlphaPulldown-Python-Command-Line-Interface#2-predict-structures-gpu-stage): Executes the prediction of structures.
+3. [`create_notebook.py`](https://github.com/KosinskiLab/AlphaPulldown/wiki/Run-AlphaPulldown-Python-Command-Line-Interface#create-jupyter-notebook) and [`alpha-analysis.sif`](https://github.com/KosinskiLab/AlphaPulldown/wiki/Run-AlphaPulldown-Python-Command-Line-Interface#create-results-table): Prepares an interactive Jupyter Notebook and a Results Table, respectively.
 
 # 0. Installation
 
@@ -97,7 +97,7 @@ Please [add your SSH key to your GitHub account](https://docs.github.com/en/auth
     cd AlphaPulldown 
     git submodule init
     git submodule update         
-2. Create the Conda environment as described in [Create Anaconda environment](#1-create-anaconda-environment) 
+2. Create the Conda environment as described in [Create Anaconda environment](https://github.com/KosinskiLab/AlphaPulldown/wiki/Run-AlphaPulldown-Python-Command-Line-Interface#01-create-anaconda-environment) 
 3. Install AlphaPulldown package and add its submodules to the Conda environment (does not work if you want to update the dependencies)
     
     ```bash
@@ -135,7 +135,7 @@ Please [add your SSH key to your GitHub account](https://docs.github.com/en/auth
 # 1. Compute multiple sequence alignment (MSA) and template features (CPU stage)
 
 >[!Note]
->If you work with proteins from model organisms you can directly download the features files from the [AlphaPulldown Features Database](#features-database) and skip this step.
+>If you work with proteins from model organisms you can directly download the features files from the [AlphaPulldown Features Database](https://github.com/KosinskiLab/AlphaPulldown/wiki/Features-Database) and skip this step.
 
 ## 1.1. Basic run
 
@@ -168,7 +168,7 @@ create_individual_features.py \
 ```
 
 * Instead of `<sequences.fasta>` provide a path to your input FASTA file. You can also provide multiple comma-separated files.<br>
-* Instead of `<path to alphafold databases>` provide a path to the genetic database (see [0. Alphafold-databases](#installation) of the installation part).<br>
+* Instead of `<path to alphafold databases>` provide a path to the genetic database (see [0. Alphafold-databases](https://github.com/KosinskiLab/AlphaPulldown/wiki/Features-Database#installation) of the installation part).<br>
 * Instead of `<dir to save the output objects>` provide a path to the output directory, where your features files will be saved.<br>
 * A date in the flag `--max_template_date` is needed to restrict the search of protein structures that are deposited before the indicated date. Unless the date is later than the date of your local genomic database's last update, the script will search for templates among all available structures.
 
@@ -263,7 +263,7 @@ The result of `create_individual_features.py` run is pickle format features for 
 
 ### Next step
 
-Proceed to the next step [2.1 Basic Run](#21-basic-run).
+Proceed to the next step [2.1 Basic Run](https://github.com/KosinskiLab/AlphaPulldown/wiki/Run-AlphaPulldown-Python-Command-Line-Interface#21-basic-run).
 
 ## 1.2. Example bash scripts for SLURM (EMBL cluster)
 
@@ -278,7 +278,7 @@ For the following example, we will use [`example_2_sequences.fasta`](../example_
 
 ### Script Execution
 
-Create the `create_individual_features_SLURM.sh` script and place the following code in it using vi, nano, or any other text editor. Replace input parameters with the appropriate arguments for the `create_individual_features.py` script as described in [Basic run](#11-basic-run) or any other type of run you intend to execute:
+Create the `create_individual_features_SLURM.sh` script and place the following code in it using vi, nano, or any other text editor. Replace input parameters with the appropriate arguments for the `create_individual_features.py` script as described in [Basic run](https://github.com/KosinskiLab/AlphaPulldown/wiki/Run-AlphaPulldown-Python-Command-Line-Interface#11-basic-run) or any other type of run you intend to execute:
 
 ```bash
 #!/bin/bash
@@ -341,7 +341,7 @@ sbatch --array=1-$count%100 create_individual_features_SLURM.sh
 
 ### Next step
 
-Proceed to the next step [2.2 Example run with SLURM (EMBL cluster)](#22-example-run-with-slurm-embl-cluster).
+Proceed to the next step [2.2 Example run with SLURM (EMBL cluster)](https://github.com/KosinskiLab/AlphaPulldown/wiki/Run-AlphaPulldown-Python-Command-Line-Interface#22-example-run-with-slurm-embl-cluster).
 
 </details> 
 
@@ -356,7 +356,7 @@ Mirdita M, Schütze K, Moriwaki Y, Heo L, Ovchinnikov S, Steinegger M. ColabFold
    
 ### Run MMseqs2 Remotely
 
-> **CAUTION:** To avoid overloading the remote server, do not submit a large number of jobs simultaneously. If you want to calculate MSAs for many sequences, please use [MMseqs2 locally](#run-mmseqs2-locally).
+> **CAUTION:** To avoid overloading the remote server, do not submit a large number of jobs simultaneously. If you want to calculate MSAs for many sequences, please use [MMseqs2 locally](https://github.com/KosinskiLab/AlphaPulldown/wiki/Run-AlphaPulldown-Python-Command-Line-Interface#run-mmseqs2-locally).
 
 To run `create_individual_features.py` using MMseqs2 remotely, add the `--use_mmseqs2=True` flag:
 
@@ -385,7 +385,7 @@ output_dir
    ...
 ```
 
-Proceed to the next step [2.1 Basic Run](#21-basic-run).
+Proceed to the next step [2.1 Basic Run](https://github.com/KosinskiLab/AlphaPulldown/wiki/Run-AlphaPulldown-Python-Command-Line-Interface#21-basic-run).
 
 ### Run MMseqs2 Locally
 
@@ -452,7 +452,7 @@ output_dir
 
 ### Next step
 
-Proceed to the next step [2.1 Basic Run](#21-basic-run).
+Proceed to the next step [2.1 Basic Run](https://github.com/KosinskiLab/AlphaPulldown/wiki/Run-AlphaPulldown-Python-Command-Line-Interface#21-basic-run).
 
 </details>
 
@@ -465,7 +465,7 @@ Instead of using the default search through the PDB database for structural temp
 
 ### Input
 
-1. **Prepare a FASTA File:** Create a FASTA file containing all protein sequences that will be used for predictions as outlined in [1.1 Basic run](#11-basic-run).
+1. **Prepare a FASTA File:** Create a FASTA file containing all protein sequences that will be used for predictions as outlined in [1.1 Basic run](https://github.com/KosinskiLab/AlphaPulldown/wiki/Run-AlphaPulldown-Python-Command-Line-Interface#11-basic-run).
 3. **Create a Template Directory:** Designate a folder (e.g., `templates`) to store your custom template files in PDB or CIF format.
 4. **Create a description file:** This `description.csv` file links protein sequences to templates:
 
@@ -496,7 +496,7 @@ The result pkl files will be stored as: `proteinA.TMPL.cif.A.pkl` and `proteinA.
 
 >**Tip:** If you have already generated feature files (`.pkl`) for protein sequences without custom templates or with the
 
- different templates, instead of generating them once again with the new template, you can go directly to the [prediction step](#25-run-with-custom-templates-truemultimer) and use `templates` and `description.csv` in combination with previously generated features. During the run, it will replace templates in the features `.pkl` file with the new one.
+ different templates, instead of generating them once again with the new template, you can go directly to the [prediction step](https://github.com/KosinskiLab/AlphaPulldown/wiki/Run-AlphaPulldown-Python-Command-Line-Interface#25-run-with-custom-templates-truemultimer) and use `templates` and `description.csv` in combination with previously generated features. During the run, it will replace templates in the features `.pkl` file with the new one.
 
 Run the following script:
 
@@ -513,7 +513,7 @@ create_individual_features.py \
   --skip_existing=True
 ```
 
-Compared to [1.1. Basic run](#11-basic-run), this example differs in:
+Compared to [1.1. Basic run](https://github.com/KosinskiLab/AlphaPulldown/wiki/Run-AlphaPulldown-Python-Command-Line-Interface#11-basic-run), this example differs in:
 
 * `--path_to_mmt=<path to template directory>`: Path to your `templates` directory with custom template files in PDB or CIF format.
 * `--description_file=<description.csv>`: Path to the description file.
@@ -526,7 +526,7 @@ Pickle format features for each protein in the `description.csv` file stored in 
 
 ### Next step
 
-Go to the next step [2.5. Run with custom templates (TrueMultimer)](#25-run-with-custom-templates-truemultimer).
+Go to the next step [2.5. Run with custom templates (TrueMultimer)](https://github.com/KosinskiLab/AlphaPulldown/wiki/Run-AlphaPulldown-Python-Command-Line-Interface#25-run-with-custom-templates-truemultimer).
 
 </details>
 
@@ -540,7 +540,7 @@ This is a general example of `run_multimer_jobs.py` usage. For information on ru
 
 ### Input
 
-This step requires the pickle files (.pkl) generated during the [first step](#1-compute-multiple-sequence-alignment-msa-and-template-features-cpu-stage). Additionally, you'll need to provide a list of protein combinations `protein_list.txt` you intend to predict.
+This step requires the pickle files (.pkl) generated during the [first step](https://github.com/KosinskiLab/AlphaPulldown/wiki/Run-AlphaPulldown-Python-Command-Line-Interface#1-compute-multiple-sequence-alignment-msa-and-template-features-cpu-stage). Additionally, you'll need to provide a list of protein combinations `protein_list.txt` you intend to predict.
 
 Here's how to structure your combinations file `protein_list.txt`. Protein names should correspond to the names of features files (`proteinA` for `proteinA.pkl`):
 
@@ -593,10 +593,10 @@ run_multimer_jobs.py \
 
 Explanation of arguments:
 
-* Instead of `<dir that stores feature pickle files>` provide the path to the directory containing the `.pkl` feature files generated in the [first step](#11-basic-run). The path is the same as `--output_dir` for `create_individual_features.py`.
+* Instead of `<dir that stores feature pickle files>` provide the path to the directory containing the `.pkl` feature files generated in the [first step](https://github.com/KosinskiLab/AlphaPulldown/wiki/Run-AlphaPulldown-Python-Command-Line-Interface#11-basic-run). The path is the same as `--output_dir` for `create_individual_features.py`.
 * Instead of `<protein_list.txt>` provide the path to a text file containing a list of protein combinations to be modeled.
 * Instead of `<path to output directory>` provide a path where subdirectories containing the final structures will be saved.
-* Instead of `<path to alphafold data dir>` provide a path to the directory containing `params` directory with AlphaFold paramaters (see [0. Alphafold-databases](#installation) of the installation part). Sequence and PDB databases are not needed at this stage.
+* Instead of `<path to alphafold data dir>` provide a path to the directory containing `params` directory with AlphaFold paramaters (see [0. Alphafold-databases](https://github.com/KosinskiLab/AlphaPulldown/wiki/Features-Database#installation) of the installation part). Sequence and PDB databases are not needed at this stage.
 * `--num_cycle`: specifies the number of times the AlphaFold neural network will run, using the output of one cycle as input for the next. Increasing this number may improve the quality of the final structures (especially for large complexes), but it will also increase the runtime.
 * `--num_predictions_per_model`: Specifies the number of predictions per model. The number of predicted structures is N\*5.  The default value is 1, which gives 5 structures.
 
@@ -692,11 +692,11 @@ Please refer to the [AlphaFold manual](https://github.com/google-deepmind/alphaf
 
 ### Next step
 
-Proceed to the next step [3. Analysis and Visualization](#3-analysis-and-visualization).
+Proceed to the next step [3. Analysis and Visualization](https://github.com/KosinskiLab/AlphaPulldown/wiki/Run-AlphaPulldown-Python-Command-Line-Interface#3-analysis-and-visualization).
 
-The results of structure predictions can be very large. To copy the cropped output results for storage, use the `truncate_pickles.py` script by following the instructions provided [Decrease the size of AlphaPulldown output](#decrease-the-size-of-alphapulldown-output).
+The results of structure predictions can be very large. To copy the cropped output results for storage, use the `truncate_pickles.py` script by following the instructions provided [Decrease the size of AlphaPulldown output](https://github.com/KosinskiLab/AlphaPulldown/wiki/Downstream-Analysis#decrease-the-size-of-alphapulldown-output).
 
-Additionally, you can prepare the structures for deposition by creating `.cif` files containing all the necessary information about your predicted models. To do this, follow the instructions provided [Convert Models from PDB Format to ModelCIF Format](#convert-models-from-pdb-format-to-modelcif-format).
+Additionally, you can prepare the structures for deposition by creating `.cif` files containing all the necessary information about your predicted models. To do this, follow the instructions provided [Convert Models from PDB Format to ModelCIF Format](https://github.com/KosinskiLab/AlphaPulldown/wiki/Downstream-Analysis#convert-models-from-pdb-format-to-modelcif-format).
 
 ## 2.2. Example run with SLURM (EMBL cluster)
 
@@ -707,11 +707,11 @@ If you run AlphaPulldown on a computer cluster, you may want to execute feature 
 
 ### Input
 
-For this step, you need an example input file: [`custom_mode.txt`](../example_data/custom_mode.txt) and features (`.pkl`) files generated in the previous step [1.2. Example run with SLURM (EMBL cluster)](12-example-run-with-slurm-embl-cluster).
+For this step, you need an example input file: [`custom_mode.txt`](../example_data/custom_mode.txt) and features (`.pkl`) files generated in the previous step [1.2. Example run with SLURM (EMBL cluster)](https://github.com/KosinskiLab/AlphaPulldown/wiki/Run-AlphaPulldown-Python-Command-Line-Interface#12-example-bash-scripts-for-slurm-embl-cluster).
 
 ### Script Execution
 
-Create the `run_multimer_jobs_SLURM.sh` script and place the following code in it using vi, nano, or any other text editor. Replace input parameters with the appropriate arguments for the `run_multimer_jobs.sh` script as described in  [Basic run](#2-predict-structures-gpu-stage) or any other type of run you intend to execute:
+Create the `run_multimer_jobs_SLURM.sh` script and place the following code in it using vi, nano, or any other text editor. Replace input parameters with the appropriate arguments for the `run_multimer_jobs.sh` script as described in [Basic run](https://github.com/KosinskiLab/AlphaPulldown/wiki/Run-AlphaPulldown-Python-Command-Line-Interface#2-predict-structures-gpu-stage) or any other type of run you intend to execute:
 
 ```bash
 #!/bin/bash
@@ -777,7 +777,7 @@ count=`grep -c "" <protein_list.txt>` #count lines even if the last one has no e
 sbatch --array=1-$count example_data/run_multimer_jobs_SLURM.sh
 ```
 
-For [`pulldown` mode](#23-pulldown-mode) for two files (for more files, create `count3`, `count4`, etc. variables and add them as a multiplier to the product):
+For [`pulldown` mode](https://github.com/KosinskiLab/AlphaPulldown/wiki/Run-AlphaPulldown-Python-Command-Line-Interface#23-pulldown-mode) for two files (for more files, create `count3`, `count4`, etc. variables and add them as a multiplier to the product):
 
 ```bash
 mkdir -p logs
@@ -788,7 +788,7 @@ count=$(( $count1 * $count2 ))
 sbatch --array=1-$count example_data/run_multimer_jobs_SLURM.sh
 ```
 
-For [`all_vs_all` mode](#23-all-versus-all-mode):
+For [`all_vs_all` mode](https://github.com/KosinskiLab/AlphaPulldown/wiki/Run-AlphaPulldown-Python-Command-Line-Interface#24-all-versus-all-mode):
 
 ```bash
 mkdir -p logs
@@ -800,7 +800,7 @@ sbatch --array=1-$count example_data/run_multimer_jobs_SLURM.sh
 
 ### Output and the next step
 
-The [output](#output-3) and [next step](#next-step-4) are the same as those for the [2.1. Basic Run](#21-basic-run).
+The [output](https://github.com/KosinskiLab/AlphaPulldown/wiki/Run-AlphaPulldown-Python-Command-Line-Interface#output-3) and [next step](#next-step-4) are the same as those for the [2.1. Basic Run](https://github.com/KosinskiLab/AlphaPulldown/wiki/Run-AlphaPulldown-Python-Command-Line-Interface#21-basic-run).
 
 </details>
 
@@ -850,7 +850,7 @@ The resulting models will contain proteins A-B-X, A-B-Z, A-C-X, A-C-Z...
 
 In fact, you can provide as many files as you wish, the number of combinations you will receive is the product of numbers of lines in the input files.
 
-Lines in the files do not necessarily have to be single proteins. Input files follow the same rules as described for [2.1 Basic run](#21-basic-run). It can contain several protein names, indicate a number of oligomers, and have residue ranges.
+Lines in the files do not necessarily have to be single proteins. Input files follow the same rules as described for [2.1 Basic run](https://github.com/KosinskiLab/AlphaPulldown/wiki/Run-AlphaPulldown-Python-Command-Line-Interface#21-basic-run). It can contain several protein names, indicate a number of oligomers, and have residue ranges.
 
 To run `run_multimer_jobs.py` in `pulldown` mode, use the following script:
 
@@ -864,7 +864,7 @@ run_multimer_jobs.py \
   --num_cycle=<any number e.g. 3> 
 ```
 
-Compared to [2.1 Basic run](#21-basic-run), this example differs in:
+Compared to [2.1 Basic run](https://github.com/KosinskiLab/AlphaPulldown/wiki/Run-AlphaPulldown-Python-Command-Line-Interface#21-basic-run), this example differs in:
 
 * `--mode=pulldown` flag that defines the mode of the run.
 * Instead of `<protein_list1.txt>,<protein_list2.txt>`, provide the paths to the files containing the list of protein combinations to be modeled.
@@ -891,7 +891,7 @@ The resulting models will be all possible combinations of proteins A-A, A-B, A-C
 >[!Caution]
 > The number of predictions rapidly increases with the number of lines in the input `protein_list.txt`. 
 
-Lines in files should not necessarily be single proteins. Input files follow the same rules as described for [2.1 Basic run](#21-basic-run). It can contain several protein names, indicate a number of oligomers, and have residue ranges.
+Lines in files should not necessarily be single proteins. Input files follow the same rules as described for [2.1 Basic run](https://github.com/KosinskiLab/AlphaPulldown/wiki/Run-AlphaPulldown-Python-Command-Line-Interface#21-basic-run). It can contain several protein names, indicate a number of oligomers, and have residue ranges.
 
 To run `run_multimer_jobs.py` in `all_vs_all` mode, use the following script:
 
@@ -905,13 +905,13 @@ run_multimer_jobs.py \
   --num_cycle=<any number e.g. 3>
 ```
 
-Compared to [2.1 Basic run](#21-basic-run), this example differs in:
+Compared to [2.1 Basic run](https://github.com/KosinskiLab/AlphaPulldown/wiki/Run-AlphaPulldown-Python-Command-Line-Interface#21-basic-run), this example differs in:
 
 * `--mode=all_vs_all` flag that defines the mode of the run.
 
 ### Output and the next step
 
-The [output](#output-3) and [next step](#next-step-4) are the same as those for the [2.1. Basic Run](#21-basic-run).
+The [output](https://github.com/KosinskiLab/AlphaPulldown/wiki/Run-AlphaPulldown-Python-Command-Line-Interface#output-3) and [next step](https://github.com/KosinskiLab/AlphaPulldown/wiki/Run-AlphaPulldown-Python-Command-Line-Interface#next-step-4) are the same as those for the [2.1. Basic Run](https://github.com/KosinskiLab/AlphaPulldown/wiki/Run-AlphaPulldown-Python-Command-Line-Interface#21-basic-run).
 
 </details>
 
@@ -923,27 +923,27 @@ If you have some experimental models you want to integrate into AlphaFold pipeli
    
 ### Input
 
-This step requires the feature files (`.pkl`) generated with custom templates during the [first step](#14-run-with-custom-templates-truemultimer). Additionally, you'll need to provide a list of protein combinations in `protein_list.txt` that you intend to predict.
+This step requires the feature files (`.pkl`) generated with custom templates during the [first step](https://github.com/KosinskiLab/AlphaPulldown/wiki/Run-AlphaPulldown-Python-Command-Line-Interface#14-run-with-custom-templates-truemultimer). Additionally, you'll need to provide a list of protein combinations in `protein_list.txt` that you intend to predict.
 
 ### Script Execution for TrueMultimer Structure Prediction
 
-Run the script `run_multimer_jobs.py` as described in the [2.1. Basic Run](#21-basic-run) but with the flag `--multimeric_template=True`. 
+Run the script `run_multimer_jobs.py` as described in the [2.1. Basic Run](https://github.com/KosinskiLab/AlphaPulldown/wiki/Run-AlphaPulldown-Python-Command-Line-Interface#21-basic-run) but with the flag `--multimeric_template=True`. 
 
 >[!Note]
 >To increase the impact of the custom templates on the final prediction (making the model more similar to the template), you can decrease the influence of the MSA by specifying the MSA depth with the `--msa_depth=<number>` flag.
 
-Alternatively, if you haven't generated feature files with a custom template but have feature files from the [1.1. Basic Run](#11-basic-run) or features with different templates, you can provide those feature files in combination with the `templates` directory containing custom templates and `description.csv` as outlined in [1.4. Run with Custom Templates (TrueMultimer)](#14-run-with-custom-templates-truemultimer). Then templates will be taken from the provided template files and rewritten in the features `.pkl` files on-the-fly, whereas the MSA features will be taken directly from the original features files. 
+Alternatively, if you haven't generated feature files with a custom template but have feature files from the [1.1. Basic Run](https://github.com/KosinskiLab/AlphaPulldown/wiki/Run-AlphaPulldown-Python-Command-Line-Interface#11-basic-run) or features with different templates, you can provide those feature files in combination with the `templates` directory containing custom templates and `description.csv` as outlined in [1.4. Run with Custom Templates (TrueMultimer)](https://github.com/KosinskiLab/AlphaPulldown/wiki/Run-AlphaPulldown-Python-Command-Line-Interface#14-run-with-custom-templates-truemultimer). Then templates will be taken from the provided template files and rewritten in the features `.pkl` files on-the-fly, whereas the MSA features will be taken directly from the original features files. 
 >[!Warning]
 > This mode is faster, but less accurate and works only if sequences of templates are nearly identical to the query sequence. It is recommended to use this mode only if you know what you do. 
 
 To run the script `run_multimer_jobs.py` in the fast mode you need to specify features, new templates, and a description file by adding the following flags:
-* `--path_to_mmt=<path to template directory>`: Path to your templates directory with custom template files in PDB or CIF format. Same as for [1.4. Run with Custom Templates (TrueMultimer)](#14-run-with-custom-templates-truemultimer)
-* `--description_file=<description.csv>`: Path to the description file. Same as for [1.4. Run with Custom Templates (TrueMultimer)](#14-run-with-custom-templates-truemultimer)
+* `--path_to_mmt=<path to template directory>`: Path to your templates directory with custom template files in PDB or CIF format. Same as for [1.4. Run with Custom Templates (TrueMultimer)](https://github.com/KosinskiLab/AlphaPulldown/wiki/Run-AlphaPulldown-Python-Command-Line-Interface#14-run-with-custom-templates-truemultimer)
+* `--description_file=<description.csv>`: Path to the description file. Same as for [1.4. Run with Custom Templates (TrueMultimer)](https://github.com/KosinskiLab/AlphaPulldown/wiki/Run-AlphaPulldown-Python-Command-Line-Interface#14-run-with-custom-templates-truemultimer)
 * `--multimeric_template=True`
 
 ### Output and the next step
 
-The [output](#output-3) and [next step](#next-step-4) are the same as those for the [2.1. Basic Run](#21-basic-run).
+The [output](https://github.com/KosinskiLab/AlphaPulldown/wiki/Run-AlphaPulldown-Python-Command-Line-Interface#output-3) and [next step](https://github.com/KosinskiLab/AlphaPulldown/wiki/Run-AlphaPulldown-Python-Command-Line-Interface#next-step-4) are the same as those for the [2.1. Basic Run](https://github.com/KosinskiLab/AlphaPulldown/wiki/Run-AlphaPulldown-Python-Command-Line-Interface#21-basic-run).
 
 </details>
 
@@ -954,7 +954,7 @@ As [Stahl et al., 2023](https://www.nature.com/articles/s41587-023-01704-z) show
 > **Cite:** If you use AlphaLink2, please remember to cite:
 > Stahl, K., Demann, L., Bremenkamp, R., Warneke, R., Hormes, B., Stülke, J., Brock, O., Rappsilber, J., Der, S.-M., & Mensch, S. (2024). Modelling protein complexes with crosslinking mass spectrometry and deep learning. BioRxiv, 2023.06.07.544059. https://doi.org/10.1101/2023.06.07.544059
 
-Before using, install AlphaLink2 as described [here](#04-installation-for-cross-link-input-data-by-alphalink2-optional).
+Before using, install AlphaLink2 as described [here](https://github.com/KosinskiLab/AlphaPulldown/wiki/Run-AlphaPulldown-Python-Command-Line-Interface#04-installation-for-cross-link-input-data-by-alphalink2-optional).
 
 > **Important:** AlphaLink2 requires a PyTorch-based environment, which is different from the JAX-based environment used for AlphaFold. Make sure you have installed AlphaLink2 in the correct environment as described in the installation section.
 
@@ -962,7 +962,7 @@ Before using, install AlphaLink2 as described [here](#04-installation-for-cross-
 
 ### Input
 
-Besides features (`.pkl`) files generated in the [1.1. Basic Run](#11-basic-run) you need to prepare cross-link input data:
+Besides features (`.pkl`) files generated in the [1.1. Basic Run](https://github.com/KosinskiLab/AlphaPulldown/wiki/Run-AlphaPulldown-Python-Command-Line-Interface#11-basic-run) you need to prepare cross-link input data:
 
 As instructed by [AlphaLink2](https://github.com/Rappsilber-Laboratory/AlphaLink2/tree/main), information of cross-linked residues between 2 proteins, inter-protein crosslinks A->B 1,50 and 30,80 and an FDR=20%, should look like: 
 
@@ -976,7 +976,7 @@ and intra-protein crosslinks follow the same format:
 {'proteinA': {'proteinA': [(5, 20, 0.2)]}}
 ```
 
-The keys in these dictionaries should be the same as your pickle files created in the [first step of AlphaPulldown](#11-basic-run). For example, you should have `proteinA.pkl` and `proteinB.pkl` already calculated.
+The keys in these dictionaries should be the same as your pickle files created in the [first step of AlphaPulldown](https://github.com/KosinskiLab/AlphaPulldown/wiki/Run-AlphaPulldown-Python-Command-Line-Interface#11-basic-run). For example, you should have `proteinA.pkl` and `proteinB.pkl` already calculated.
 
 Dictionaries like these should be stored in **```.pkl.gz```** files and provided to AlphaPulldown in the next step. You can use the script from [AlphaLink2](https://github.com/Rappsilber-Laboratory/AlphaLink2/tree/main) to prepare these pickle files. 
 
@@ -1065,17 +1065,17 @@ run_structure_prediction.py \
 
 ### Output and the next step
 
-The [output](#output-3) and [next step](#next-step-4) are the same as those for the [2.1. Basic Run](#21-basic-run).
+The [output](https://github.com/KosinskiLab/AlphaPulldown/wiki/Run-AlphaPulldown-Python-Command-Line-Interface#output-3) and [next step](https://github.com/KosinskiLab/AlphaPulldown/wiki/Run-AlphaPulldown-Python-Command-Line-Interface#next-step-4) are the same as those for the [2.1. Basic Run](https://github.com/KosinskiLab/AlphaPulldown/wiki/Run-AlphaPulldown-Python-Command-Line-Interface#21-basic-run).
 
 </details>
 
 # 3. Analysis and Visualization
 
-The resulting predictions from the [step 2](#2-predict-structures-gpu-stage) can be used directly as they are. However, for evaluation systematization and ranking of the prediction, you can use an interactive [Jupyter Notebook](https://jupyter.org/) and/or table with models scores. 
+The resulting predictions from the [step 2](https://github.com/KosinskiLab/AlphaPulldown/wiki/Run-AlphaPulldown-Python-Command-Line-Interface#2-predict-structures-gpu-stage) can be used directly as they are. However, for evaluation systematization and ranking of the prediction, you can use an interactive [Jupyter Notebook](https://jupyter.org/) and/or table with models scores. 
 
 ## Create Jupyter Notebook
 
-Go to the model's output directory from the [step 2](#2-predict-structures-gpu-stage).
+Go to the model's output directory from the [step 2](https://github.com/KosinskiLab/AlphaPulldown/wiki/Run-AlphaPulldown-Python-Command-Line-Interface#2-predict-structures-gpu-stage).
 
 ```bash
 cd <models_output_dir>
@@ -1103,11 +1103,11 @@ jupyter-lab output.ipynb
 
 ### Next step
 
-For usage of the Jupyter Notebook, refer to the [Downstream analysis](#downstream-analysis) section of this manual.
+For usage of the Jupyter Notebook, refer to the [Downstream analysis](https://github.com/KosinskiLab/AlphaPulldown/wiki/Downstream-Analysis) section of this manual.
 
 ## Create Results table
 
-Making a CSV table with structural properties and scores requires the download of the singularity image `fold_analysis.sif`. Please refer to the installation [instruction](#03-installation-for-the-downstream-analysis-tools).
+Making a CSV table with structural properties and scores requires the download of the singularity image `fold_analysis.sif`. Please refer to the installation [instruction](https://github.com/KosinskiLab/AlphaPulldown/wiki/Run-AlphaPulldown-Python-Command-Line-Interface#03-installation-for-the-downstream-analysis-tools).
 
 To execute the singularity image (i.e. the sif file) run:
 
@@ -1125,6 +1125,6 @@ singularity exec \
 
 ### Next step
 
-For usage of the Results table, refer to the [Downstream analysis](#downstream-analysis) section of this manual.
+For usage of the Results table, refer to the [Downstream analysis](https://github.com/KosinskiLab/AlphaPulldown/wiki/Downstream-Analysis) section of this manual.
 
 <br>
