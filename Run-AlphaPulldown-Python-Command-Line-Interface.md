@@ -949,10 +949,10 @@ The [output](https://github.com/KosinskiLab/AlphaPulldown/wiki/Run-AlphaPulldown
 
 ## 2.6. Run with crosslinking-data (AlphaLink2)
 
-As [Stahl et al., 2023](https://www.nature.com/articles/s41587-023-01704-z) showed, integrating cross-link data with AlphaFold could improve the modelling quality in some challenging cases. Thus, AlphaPulldown has integrated the [AlphaLink2](https://github.com/Rappsilber-Laboratory/AlphaLink2/tree/main) pipeline, allowing users to combine cross-link data with AlphaFold Multimer inference without needing to calculate MSAs from scratch again.
+As [Stahl et al., 2024](https://www.nature.com/articles/s41467-024-51771-2) showed, integrating cross-link data with AlphaFold could improve the modelling quality in some challenging cases. Thus, AlphaPulldown has integrated the [AlphaLink2](https://github.com/Rappsilber-Laboratory/AlphaLink2/tree/main) pipeline, allowing users to combine cross-link data with AlphaFold Multimer inference without needing to calculate MSAs from scratch again.
 
 > **Cite:** If you use AlphaLink2, please remember to cite:
-> Stahl, K., Demann, L., Bremenkamp, R., Warneke, R., Hormes, B., Stülke, J., Brock, O., Rappsilber, J., Der, S.-M., & Mensch, S. (2024). Modelling protein complexes with crosslinking mass spectrometry and deep learning. BioRxiv, 2023.06.07.544059. https://doi.org/10.1101/2023.06.07.544059
+> Stahl, K., Warneke, R., Demann, L. et al. Modelling protein complexes with crosslinking mass spectrometry and deep learning. Nat Commun 15, 7866 (2024). https://doi.org/10.1038/s41467-024-51771-2
 
 Before using, install AlphaLink2 as described [here](https://github.com/KosinskiLab/AlphaPulldown/wiki/Run-AlphaPulldown-Python-Command-Line-Interface#04-installation-for-cross-link-input-data-by-alphalink2-optional).
 
