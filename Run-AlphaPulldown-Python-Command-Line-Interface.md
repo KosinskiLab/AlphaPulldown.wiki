@@ -21,11 +21,7 @@ Activate the AlphaPulldown environment and install AlphaPulldown:
 
 ```bash
 source activate AlphaPulldown
-python3 -m pip install alphapulldown
-```
-
-```bash
-pip install -U "jax[cuda12]"==0.5.3
+pip install alphapulldown "jax[cuda12]==0.5.3" "numpy<2" "setuptools<82"
 ```
    
 > [!NOTE] 
