@@ -108,22 +108,26 @@ Please [add your SSH key to your GitHub account](https://docs.github.com/en/auth
     You need to do it only once.
    
 4. When you want to develop, activate the environment, modify files, and the changes should be automatically recognized.
-5. Test your package during development using tests in `test/`, e.g.:
-    
+5. Test your package during development using the active `pytest` suite. See the dedicated [Testing](https://github.com/KosinskiLab/AlphaPulldown/wiki/Testing) page for the current folder layout, markers, coverage commands, and CI behavior.
+
+    Typical local commands are:
+
     ```bash
-    pip install pytest
-    pytest -s test/
-    pytest -s test/test_predictions_slurm.py
-    pytest -s test/test_features_with_templates.py::TestCreateIndividualFeaturesWithTemplates::test_1a_run_features_generation
+    pip install -e .[test]
+    pytest
+    pytest -n auto --dist loadfile test/unit
+    pytest test/integration
     ```
-       
-6. Before pushing to the remote or submitting a pull request:
+
+6. Before pushing to the remote or submitting a pull request, run at least the CPU CI-equivalent suite locally:
       
     ```bash
-    pip install .
-    pytest -s test/
+    pip install -e .[test]
+    pytest -n auto --dist loadfile test/unit
+    pytest test/integration
     ```
-    to install the package and test. Pytest for predictions only works if SLURM is available. Check the created log files in your current directory.
+
+    GPU and Slurm prediction smoke tests are not part of default GitHub Actions and should be run separately on a suitable cluster environment.
 </details>
        
 <br>
