@@ -1297,7 +1297,9 @@ Chain boundaries are automatically drawn as dashed lines on the distogram / cont
 
 ## Interaction Network
 
-`plot_interaction_network.py` visualises protein interaction data as a network graph. Edges are drawn from the score table produced by the [Create Results table](#create-results-table) step. The default view now focuses on high-confidence interactions (`--min_score 0.7`) so large screens do not become dense, unreadable plots; use `--min_score 0.0` only when you explicitly want to include every aggregated edge.
+`plot_interaction_network.py` visualises protein interaction data as a network graph. Edges are drawn from any score table that exposes `jobs`, a numeric score column (default `iptm_ptm`), and optionally an `interface` (chain-pair like `A_B`) and `average_interface_pae` column. This includes both the [Create Results table](#create-results-table) output (`predictions_with_good_interpae.csv`) and CSVs produced by [**AlphaJudge**](https://github.com/KosinskiLab/AlphaJudge), which uses the same column conventions.
+
+The default view focuses on high-confidence interactions (`--min_score 0.7`) and caps the number of plotted edges (`--max_edges 300`) so large screens do not turn into unreadable hairballs. Use `--min_score 0.0` only when you explicitly want to include every aggregated edge.
 
 ```bash
 mamba activate AlphaPulldown
@@ -1316,16 +1318,28 @@ plot_interaction_network.py <input_csv> <output_plot> \
 
 * `input_csv`: Score CSV (e.g. `predictions_with_good_interpae.csv`).
 * `output_plot`: Output image path (PNG or PDF).
-* `--score_column`: Column used for edge weight and filtering (default: `iptm_ptm`).
+* `--score_column`: Column used for edge weight, colour and filtering (default: `iptm_ptm`).
 * `--min_score`: Minimum score for an interaction to appear (default: `0.7`). Use `0.0` to include every aggregated interaction.
 * `--max_pae`: Optional maximum `average_interface_pae` filter.
-* `--label_top_n`: Number of top-ranked nodes to label (default: `60`). Nodes are ranked by degree and then by best score. Only these nodes get text labels to keep dense plots legible. Set `--label_top_n 0` to hide labels or increase the value for small networks.
-* `--max_edges`: Maximum number of strongest aggregated edges to plot after filtering (default: `300`). Set `--max_edges 0` to disable this cap.
-* `--edges_out`: Optional path to save the aggregated edge table as CSV.
-* `--nodes_out`: Optional path to save a per-node degree and score summary as CSV.
+* `--label_top_n`: Number of top-ranked nodes that receive a text label (default: `60`). Nodes are ranked by degree and then by best score, so the most-connected and highest-confidence proteins are labelled first. **All other nodes are still drawn**, just without a text label, to keep dense plots legible. Set `--label_top_n 0` to hide all labels, or pass a larger value (e.g. `--label_top_n 1000`) to label every node in a small network.
+* `--max_edges`: Maximum number of strongest aggregated edges to plot after `--min_score` / `--max_pae` filtering (default: `300`). Edges that are dropped to honour this cap are reported on `stderr`. Set `--max_edges 0` to disable the cap.
+* `--edges_out`: Optional path to save the aggregated edge table as CSV (recommended for inspecting exact per-pair scores).
+* `--nodes_out`: Optional path to save a per-node degree and best-score summary as CSV.
 * `--seed`: Random seed for the spring layout (default: `0`).
 
-Visual encoding: edge colour and thickness scale with the selected score column; node size scales with degree; self-interacting proteins are shown with an additional outer ring; disconnected subgraphs are tiled automatically. Edges are not labelled in the plot. For exact edge scores, inspect the CSV written with `--edges_out`.
+### Visual encoding
+
+* **Edges** are coloured on a viridis scale by the selected `--score_column`, with line thickness also scaling with score. A colorbar on the right shows the score range covered by the plot. Edges are intentionally **not labelled in the plot** — for exact per-edge scores, use `--edges_out` and inspect the CSV.
+* **Nodes** all use the same neutral fill so colour is reserved for edge confidence. Node size scales with degree (number of high-confidence partners), and proteins with self-interactions are highlighted by an additional outer ring whose radius scales with the self-interaction score.
+* **Layout**: each connected component is laid out independently with a spring layout; two-node components render as tidy horizontal pairs. Components are tiled in a grid and sorted so that larger and stronger components appear first (top-left).
+* Only the top `--label_top_n` proteins (by degree, then by best score) receive a text label. This is by design: labelling every node in a 200-node screen produces an unreadable plot. Increase the value for small networks, or set it to `0` to hide labels entirely.
+
+### Recommended workflow
+
+1. Run with the defaults first to get an overview of the high-confidence interactions.
+2. Always pass `--edges_out edges.csv` so you have the underlying score table to consult — the plot is for triage, the CSV is the source of truth.
+3. Tighten `--min_score` (e.g. `0.75`) or add `--max_pae 10` if you still see noise. Loosen them only when you need to recover borderline interactions.
+4. For small focused subsets, raise `--label_top_n` (or unset `--max_edges`) so the plot stays informative without clipping.
 
 ### Example
 
