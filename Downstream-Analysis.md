@@ -69,7 +69,7 @@ parse_results('./ProteinA_and_ProteinB', models=10)
 In addition to the built-in analysis scripts, two companion projects from the Kosinski Lab build directly on AlphaPulldown predictions:
 
 * [**AlphaJudge**](https://github.com/KosinskiLab/AlphaJudge) — combines AlphaFold confidence metrics (ipTM, pTM, pLDDT, PAE) with interface biophysics (contacts, buried area) into a CSV for ranking AF2 and AF3 complexes. Install with `pip install alphajudge`.
-* [**APLit**](https://github.com/KosinskiLab/aplit) — Streamlit UI for browsing AlphaPulldown output directories, visualising AF2 / AF3 models, and (optionally) overlaying AlphaJudge interface scores. Install with `pip install git+ssh://git@github.com/KosinskiLab/aplit.git`.
+* [**APLit**](https://github.com/KosinskiLab/aplit) — Streamlit UI for browsing AlphaPulldown output directories, visualising AF2 / AF3 models, and (optionally) overlaying AlphaJudge interface scores. Install with `pip install git+https://github.com/KosinskiLab/aplit.git` and launch with `aplit --directory output/predictions`.
 
 # Diagnostics Plots
 
@@ -79,7 +79,7 @@ Refer to the [Diagnostics Plots](https://github.com/KosinskiLab/AlphaPulldown/wi
 
 # Interaction Network
 
-`plot_interaction_network.py` builds a force-layout interaction network from the score CSV produced in the [Create Results table](https://github.com/KosinskiLab/AlphaPulldown/wiki/Run-AlphaPulldown-Python-Command-Line-Interface#create-results-table) step. Nodes are proteins; edges connect proteins with a score above the chosen threshold. Edge thickness scales with score; node size with degree; self-interactions are highlighted with an outer ring.
+`plot_interaction_network.py` builds a force-layout interaction network from the score CSV produced in the [Create Results table](https://github.com/KosinskiLab/AlphaPulldown/wiki/Run-AlphaPulldown-Python-Command-Line-Interface#create-results-table) step. It also accepts the Snakemake aggregated table at `output/reports/all_interfaces.csv` and AlphaJudge score CSVs, since they share the `jobs`, `iptm_ptm`, `interface`, and `average_interface_pae` columns. Nodes are proteins; edges connect proteins with a score above the chosen threshold. Edge thickness scales with score; node size with degree; self-interactions are highlighted with an outer ring.
 
 Refer to the [Interaction Network](https://github.com/KosinskiLab/AlphaPulldown/wiki/Run-AlphaPulldown-Python-Command-Line-Interface#interaction-network) section of the main CLI manual for the full command reference and examples.
 

@@ -708,7 +708,7 @@ Full list of arguments (FLAGS):
 
 * `--data_dir`: Path to params directory
 * `--[no]dry_run`: Report number of jobs that would be run and exit without running them. Default is `False`.
-* `--fold_backend`: Folding backend that should be used for structure prediction (default: `'alphafold2'`). Use `'alphalink'` for AlphaLink2 or `'alphafold3'` for AlphaFold3 predictions.
+* `--fold_backend`: Folding backend that should be used for structure prediction (default: `'alphafold2'`). Accepted values: `alphafold2`, `alphafold3`, `alphalink`, `unifold`.
 * `--job_index`: Index of sequence in the FASTA file, starting from 1 (an integer)
 * `--mode`: `<pulldown|all_vs_all|homo-oligomer|custom>`: choose the mode of running multimer jobs (default: `'pulldown'`)
 * `--models_to_relax`: `<None|All|Best>`: which models to relax. Default is `None`, meaning no model will be relaxed
@@ -732,7 +732,7 @@ Full list of arguments (FLAGS):
 * `--desired_num_msa`: A desired number of MSA rows to pad
 * `--desired_num_res`: A desired number of residues to pad
 * `--features_directory`: Path to computed monomer features; repeat this option to specify a list of values
-* `--fold_backend`: Folding backend that should be used for structure prediction (default: `'alphafold2'`). Accepted values: `alphafold2`, `alphafold3`, `alphalink`.
+* `--fold_backend`: Folding backend that should be used for structure prediction (default: `'alphafold2'`). Accepted values: `alphafold2`, `alphafold3`, `alphalink`, `unifold`.
 * `-i,--input`: Folds in format `[fasta_path:number:start-stop],`; repeat this option to specify a list of values
 * `--model_names`: Names of models to use, e.g. `model_2_multimer_v3` (default: all models)
 * `--model_preset`: `<monomer|monomer_casp14|monomer_ptm|multimer>`: choose preset model configuration
