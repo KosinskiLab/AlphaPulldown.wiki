@@ -61,5 +61,15 @@ The AlphaPulldown workflow involves the following 3 steps:
    The results for all predicted models can be systematized using one of the following options:
    * A table containing various scores and physical parameters of protein complex interactions.
    * A Jupyter notebook with interactive 3D protein models and PAE plots.
+   * Diagnostic plots (MSA coverage, pLDDT, PAE, contact map) and protein–protein interaction network plots produced from the score table.
+
+***
+
+# Companion tools
+
+These projects from the Kosinski Lab work on top of AlphaPulldown predictions and may be useful as part of your downstream pipeline:
+
+* [**AlphaJudge**](https://github.com/KosinskiLab/AlphaJudge) — validation pipeline that combines AlphaFold confidence metrics (ipTM, pTM, pLDDT, PAE) with computed biophysical interface metrics (contacts, buried area) and exports a CSV for ranking AF2 / AF3 complexes.
+* [**APLit**](https://github.com/KosinskiLab/aplit) — a Streamlit web UI for browsing AlphaPulldown runs, visualising AF2 / AF3 outputs, and (optionally) overlaying AlphaJudge interface scores.
 
 <br>

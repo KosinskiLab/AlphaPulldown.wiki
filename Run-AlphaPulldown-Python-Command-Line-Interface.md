@@ -708,7 +708,7 @@ Full list of arguments (FLAGS):
 
 * `--data_dir`: Path to params directory
 * `--[no]dry_run`: Report number of jobs that would be run and exit without running them. Default is `False`.
-* `--fold_backend`: Folding backend that should be used for structure prediction (default: `'alphafold'`). Use `'alphalink'` for AlphaLink2 predictions.
+* `--fold_backend`: Folding backend that should be used for structure prediction (default: `'alphafold2'`). Use `'alphalink'` for AlphaLink2 or `'alphafold3'` for AlphaFold3 predictions.
 * `--job_index`: Index of sequence in the FASTA file, starting from 1 (an integer)
 * `--mode`: `<pulldown|all_vs_all|homo-oligomer|custom>`: choose the mode of running multimer jobs (default: `'pulldown'`)
 * `--models_to_relax`: `<None|All|Best>`: which models to relax. Default is `None`, meaning no model will be relaxed
@@ -732,21 +732,21 @@ Full list of arguments (FLAGS):
 * `--desired_num_msa`: A desired number of MSA rows to pad
 * `--desired_num_res`: A desired number of residues to pad
 * `--features_directory`: Path to computed monomer features; repeat this option to specify a list of values
-* `--fold_backend`: Folding backend that should be used for structure prediction (default: `'alphafold'`)
+* `--fold_backend`: Folding backend that should be used for structure prediction (default: `'alphafold2'`). Accepted values: `alphafold2`, `alphafold3`, `alphalink`.
 * `-i,--input`: Folds in format `[fasta_path:number:start-stop],`; repeat this option to specify a list of values
 * `--model_names`: Names of models to use, e.g. `model_2_multimer_v3` (default: all models)
 * `--model_preset`: `<monomer|monomer_casp14|monomer_ptm|multimer>`: choose preset model configuration
 * `--msa_depth`: Number of sequences to use from the MSA
 * `--[no]msa_depth_scan`: Run predictions for each model with logarithmically distributed MSA depth
 * `--[no]multimeric_template`: Whether to use multimeric templates
-* `--[no]no_pair_msa`: Do not pair the MSAs when constructing multimer objects
+* `--[no]pair_msa`: Whether to pair MSAs when constructing multimer objects. Default is `True`. Pass `--pair_msa=False` to disable pairing (required when input features were generated with `--skip_msa=True`).
 * `--num_cycle`: Number of recycles, defaults to 3
 * `--num_predictions_per_model`: Number of predictions per model, defaults to 1
 * `-o,--output_directory`: Path to output directory. Will be created if it does not exist
 * `--path_to_mmt`: Path to directory with multimeric template mmCIF files
 * `--protein_delimiter`: Delimiter for proteins of a single fold (default: `+`)
 * `--random_seed`: The random seed for the data pipeline. By default this is randomly generated. Note that even if this is set, AlphaFold may still not be deterministic because processes like GPU inference are nondeterministic
-* `--[no]remove_result_pickles`: Whether the result pickles are going to be removed (default: `true`)
+* `--[no]remove_result_pickles`: Whether the result pickles are going to be removed after prediction (default: `False`)
 * `--[no]skip_templates`: Do not use template features when modeling
 * `--[no]use_ap_style`: Change output directory to include a description of the fold as seen in previous AlphaPulldown versions
 * `--[no]use_gpu_relax`: Whether to run Amber relaxation on GPU. Default is `True`
@@ -1297,15 +1297,16 @@ Chain boundaries are automatically drawn as dashed lines on the distogram / cont
 
 ## Interaction Network
 
-`plot_interaction_network.py` visualises protein interaction data as a force-layout network graph. Edges are drawn from the score table produced by the [Create Results table](#create-results-table) step.
+`plot_interaction_network.py` visualises protein interaction data as a network graph. Edges are drawn from the score table produced by the [Create Results table](#create-results-table) step. The default view now focuses on high-confidence interactions (`--min_score 0.7`) so large screens do not become dense, unreadable plots; use `--min_score 0.0` only when you explicitly want to include every aggregated edge.
 
 ```bash
 mamba activate AlphaPulldown
 plot_interaction_network.py <input_csv> <output_plot> \
   [--score_column iptm_ptm] \
-  [--min_score 0.0] \
+  [--min_score 0.7] \
   [--max_pae <float>] \
-  [--label_top_n 30] \
+  [--label_top_n 60] \
+  [--max_edges 300] \
   [--title "Interaction Network"] \
   [--edges_out edges.csv] \
   [--nodes_out nodes.csv] \
@@ -1316,14 +1317,15 @@ plot_interaction_network.py <input_csv> <output_plot> \
 * `input_csv`: Score CSV (e.g. `predictions_with_good_interpae.csv`).
 * `output_plot`: Output image path (PNG or PDF).
 * `--score_column`: Column used for edge weight and filtering (default: `iptm_ptm`).
-* `--min_score`: Minimum score for an interaction to appear (default: `0.0`).
+* `--min_score`: Minimum score for an interaction to appear (default: `0.7`). Use `0.0` to include every aggregated interaction.
 * `--max_pae`: Optional maximum `average_interface_pae` filter.
-* `--label_top_n`: Number of highest-degree nodes to label (default: `30`).
+* `--label_top_n`: Number of top-ranked nodes to label (default: `60`). Nodes are ranked by degree and then by best score. Only these nodes get text labels to keep dense plots legible. Set `--label_top_n 0` to hide labels or increase the value for small networks.
+* `--max_edges`: Maximum number of strongest aggregated edges to plot after filtering (default: `300`). Set `--max_edges 0` to disable this cap.
 * `--edges_out`: Optional path to save the aggregated edge table as CSV.
 * `--nodes_out`: Optional path to save a per-node degree and score summary as CSV.
 * `--seed`: Random seed for the spring layout (default: `0`).
 
-Visual encoding: edge thickness and opacity scale with score; node size scales with degree; self-interacting proteins are shown with an additional outer ring; disconnected subgraphs are tiled automatically.
+Visual encoding: edge colour and thickness scale with the selected score column; node size scales with degree; self-interacting proteins are shown with an additional outer ring; disconnected subgraphs are tiled automatically. Edges are not labelled in the plot. For exact edge scores, inspect the CSV written with `--edges_out`.
 
 ### Example
 
@@ -1331,8 +1333,7 @@ Visual encoding: edge thickness and opacity scale with score; node size scales w
 plot_interaction_network.py \
   predictions_with_good_interpae.csv \
   interaction_network.png \
-  --min_score 0.5 \
-  --max_pae 15 \
+  --max_pae 10 \
   --edges_out edges.csv \
   --nodes_out nodes.csv
 ```

@@ -64,6 +64,13 @@ parse_results('./ProteinA_and_ProteinB', models=10)
 > [!WARNING]
 > If the Jupyter Notebook contains too many proteins, some interactive structures may disappear due to memory limitations. To restore the output of the cell, simply rerun it by selecting the cell and going to **Run** > **Run Selected Cell** or pressing **Shift + Enter**.
 
+# Companion tools
+
+In addition to the built-in analysis scripts, two companion projects from the Kosinski Lab build directly on AlphaPulldown predictions:
+
+* [**AlphaJudge**](https://github.com/KosinskiLab/AlphaJudge) — combines AlphaFold confidence metrics (ipTM, pTM, pLDDT, PAE) with interface biophysics (contacts, buried area) into a CSV for ranking AF2 and AF3 complexes. Install with `pip install alphajudge`.
+* [**APLit**](https://github.com/KosinskiLab/aplit) — Streamlit UI for browsing AlphaPulldown output directories, visualising AF2 / AF3 models, and (optionally) overlaying AlphaJudge interface scores. Install with `pip install git+ssh://git@github.com/KosinskiLab/aplit.git`.
+
 # Diagnostics Plots
 
 `plot_diagnostics.py` generates ColabFold-style diagnostic figures from AlphaPulldown feature pickles or prediction directories. It is a quick way to inspect MSA depth before GPU inference, or to review per-residue and inter-residue confidence after prediction.
