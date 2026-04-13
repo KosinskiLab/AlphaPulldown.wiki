@@ -289,6 +289,8 @@ Full list of arguments (FLAGS):
 
 * `--[no]use_mmseqs2`: Use MMseqs2 remotely or not. Default is `False`.
 
+* `--[no]skip_msa`: Generate query-only (single-sequence) features without running any MSA database search. Default is `False`. Useful for rapid screening or environments without access to large databases. Feature pickles produced with `--skip_msa` must be used with `--pair_msa=False` in `run_structure_prediction.py` — combining them with paired MSA raises an error. See also [§1.5 Skip-MSA mode](#15-skip-msa-mode-single-sequence-features-without-database-search).
+
 FLAGS related to TrueMultimer mode:
 
 * `--path_to_mmt`: Path to a directory with multimeric template mmCIF files.
@@ -595,6 +597,30 @@ Pickle-format features for each protein in the `description.csv` file stored in 
 Go to the next step [[2.5. Run with custom templates (TrueMultimer)](https://github.com/KosinskiLab/AlphaPulldown/wiki/Run-AlphaPulldown-Python-Command-Line-Interface#25-run-with-custom-templates-truemultimer)](https://github.com/KosinskiLab/AlphaPulldown/wiki/Run-AlphaPulldown-Python-Command-Line-Interface#25-run-with-custom-templates-truemultimer).
 
 </details>
+
+## 1.5. Skip-MSA mode (single-sequence features without database search)
+
+If you want to generate features without running bulk MSA database searches — for example, for rapid screening or in environments without access to large genetic databases — use the `--skip_msa` flag. AlphaPulldown will create query-only (single-sequence) feature pickles instead of full MSA-backed features.
+
+### Script Execution
+
+```bash
+mamba activate AlphaPulldown
+create_individual_features.py \
+  --fasta_paths=<sequences.fasta> \
+  --output_dir=<dir to save the output objects> \
+  --skip_msa=True
+```
+
+> [!NOTE]
+> `--data_dir` is not required in skip-MSA mode since no database searches are performed.
+
+> [!IMPORTANT]
+> Feature pickles generated with `--skip_msa=True` must be used with `--pair_msa=False` when running structure prediction. Combining skip-MSA features with paired-MSA inference will raise an error. See [§2.1](#21-basic-run) for the `--pair_msa` flag.
+
+### Output
+
+The same pickle-format features as a standard run, but containing only the query sequence as the MSA (no homologues). These can be passed to `run_multimer_jobs.py` or `run_structure_prediction.py` as usual, with `--pair_msa=False`.
 
 <br>
 
@@ -1141,6 +1167,47 @@ The [[output](https://github.com/KosinskiLab/AlphaPulldown/wiki/Run-AlphaPulldow
 
 </details>
 
+## 2.7. Generate AlphaFold Server batch JSON
+
+`generate_alphafold_server_json.py` converts an AlphaPulldown protein list into batch JSON files ready for submission to the [AlphaFold Server](https://alphafoldserver.com/) web UI. This lets you prepare large screens without locally running any GPU inference.
+
+### Script Execution
+
+```bash
+mamba activate AlphaPulldown
+generate_alphafold_server_json.py \
+  --protein_lists <list1.txt> [<list2.txt> ...] \
+  --monomer_objects_dir <features_dir> [<dir2> ...] \
+  --output_path <jobs.json> \
+  --mode pulldown
+```
+
+The script reads sequences from the feature pickles in `--monomer_objects_dir` so that it can populate the AlphaFold Server payload correctly. Output files are automatically split when more than `--jobs_per_file` jobs are generated (AlphaFold Server currently accepts up to 100 jobs per file).
+
+Full list of arguments:
+
+* `--protein_lists`: One or more AlphaPulldown protein list files (same format as `run_multimer_jobs.py`).
+* `--monomer_objects_dir`: One or more directories containing monomer feature pickles.
+* `--output_path`: Output JSON path. If more than `--jobs_per_file` jobs are generated, files are numbered automatically (e.g. `jobs_1.json`, `jobs_2.json`, …).
+* `--mode`: Job generation mode — `pulldown` (default), `all_vs_all`, `homo-oligomer`, or `custom`.
+* `--oligomer_state_file`: Path to the oligomer-state file, required when `--mode=homo-oligomer`.
+* `--model_seeds`: Comma-separated list of AlphaFold Server seeds. Leave empty to let the server assign seeds automatically.
+* `--job_index`: Export only a single job by its 1-based index. Export all jobs when omitted.
+* `--jobs_per_file`: Maximum jobs per output file (default: `100`).
+
+### Example
+
+```bash
+generate_alphafold_server_json.py \
+  --protein_lists baits.txt preys.txt \
+  --monomer_objects_dir ./features/ \
+  --output_path af_server_jobs.json \
+  --mode pulldown \
+  --jobs_per_file 100
+```
+
+If more than 100 combinations are produced, the script writes `af_server_jobs_1.json`, `af_server_jobs_2.json`, etc. Upload each file separately to the AlphaFold Server batch submission page.
+
 # 3. Analysis and Visualization
 
 The resulting predictions from [[step 2](https://github.com/KosinskiLab/AlphaPulldown/wiki/Run-AlphaPulldown-Python-Command-Line-Interface#2-predict-structures-gpu-stage)](https://github.com/KosinskiLab/AlphaPulldown/wiki/Run-AlphaPulldown-Python-Command-Line-Interface#2-predict-structures-gpu-stage) can be used directly as they are. However, for systematic evaluation and ranking of predictions, you can use an interactive [[Jupyter Notebook](https://jupyter.org/)](https://jupyter.org/) and/or a table with model scores.
@@ -1195,5 +1262,79 @@ singularity exec \
 ### Next step
 
 For usage of the Results table, refer to the [Downstream analysis](https://github.com/KosinskiLab/AlphaPulldown/wiki/Downstream-Analysis) section of this manual.
+
+## Diagnostics Plots
+
+`plot_diagnostics.py` generates ColabFold-style diagnostic figures directly from AlphaPulldown feature pickles or prediction directories. It is useful for quickly inspecting MSA quality before running GPU prediction, or for reviewing model confidence after prediction.
+
+```bash
+mamba activate AlphaPulldown
+plot_diagnostics.py <inputs> [--output_dir <dir>] [--dpi 100]
+```
+
+The script auto-detects the input type:
+
+| Input | Output |
+|-------|--------|
+| Feature pickle (`.pkl`, `.pkl.gz`, `.pkl.xz`) | ColabFold-style **MSA coverage plot** (`<stem>_msa_coverage.png`) |
+| Directory containing `features.pkl` | Same MSA coverage plot, named after the directory |
+| Prediction directory with `result*.pkl` files | **PAE** (`_pae.png`), **pLDDT** (`_plddt.png`), and **distogram / contact map** (`_distogram.png`) |
+
+Multiple inputs can be provided at once:
+
+```bash
+# Inspect MSA coverage for a single protein's features
+plot_diagnostics.py proteinA.pkl --output_dir plots/
+
+# Inspect all models in a prediction directory
+plot_diagnostics.py ./predictions/proteinA_and_proteinB/ --output_dir plots/
+
+# Mix feature files and prediction directories in one call
+plot_diagnostics.py proteinA.pkl ./predictions/proteinA_and_proteinB/ --output_dir plots/
+```
+
+Chain boundaries are automatically drawn as dashed lines on the distogram / contact map when chain metadata is available.
+
+## Interaction Network
+
+`plot_interaction_network.py` visualises protein interaction data as a force-layout network graph. Edges are drawn from the score table produced by the [Create Results table](#create-results-table) step.
+
+```bash
+mamba activate AlphaPulldown
+plot_interaction_network.py <input_csv> <output_plot> \
+  [--score_column iptm_ptm] \
+  [--min_score 0.0] \
+  [--max_pae <float>] \
+  [--label_top_n 30] \
+  [--title "Interaction Network"] \
+  [--edges_out edges.csv] \
+  [--nodes_out nodes.csv] \
+  [--dpi 150] \
+  [--seed 0]
+```
+
+* `input_csv`: Score CSV (e.g. `predictions_with_good_interpae.csv`).
+* `output_plot`: Output image path (PNG or PDF).
+* `--score_column`: Column used for edge weight and filtering (default: `iptm_ptm`).
+* `--min_score`: Minimum score for an interaction to appear (default: `0.0`).
+* `--max_pae`: Optional maximum `average_interface_pae` filter.
+* `--label_top_n`: Number of highest-degree nodes to label (default: `30`).
+* `--edges_out`: Optional path to save the aggregated edge table as CSV.
+* `--nodes_out`: Optional path to save a per-node degree and score summary as CSV.
+* `--seed`: Random seed for the spring layout (default: `0`).
+
+Visual encoding: edge thickness and opacity scale with score; node size scales with degree; self-interacting proteins are shown with an additional outer ring; disconnected subgraphs are tiled automatically.
+
+### Example
+
+```bash
+plot_interaction_network.py \
+  predictions_with_good_interpae.csv \
+  interaction_network.png \
+  --min_score 0.5 \
+  --max_pae 15 \
+  --edges_out edges.csv \
+  --nodes_out nodes.csv
+```
 
 <br>

@@ -64,6 +64,18 @@ parse_results('./ProteinA_and_ProteinB', models=10)
 > [!WARNING]
 > If the Jupyter Notebook contains too many proteins, some interactive structures may disappear due to memory limitations. To restore the output of the cell, simply rerun it by selecting the cell and going to **Run** > **Run Selected Cell** or pressing **Shift + Enter**.
 
+# Diagnostics Plots
+
+`plot_diagnostics.py` generates ColabFold-style diagnostic figures from AlphaPulldown feature pickles or prediction directories. It is a quick way to inspect MSA depth before GPU inference, or to review per-residue and inter-residue confidence after prediction.
+
+Refer to the [Diagnostics Plots](https://github.com/KosinskiLab/AlphaPulldown/wiki/Run-AlphaPulldown-Python-Command-Line-Interface#diagnostics-plots) section of the main CLI manual for the full command reference and examples.
+
+# Interaction Network
+
+`plot_interaction_network.py` builds a force-layout interaction network from the score CSV produced in the [Create Results table](https://github.com/KosinskiLab/AlphaPulldown/wiki/Run-AlphaPulldown-Python-Command-Line-Interface#create-results-table) step. Nodes are proteins; edges connect proteins with a score above the chosen threshold. Edge thickness scales with score; node size with degree; self-interactions are highlighted with an outer ring.
+
+Refer to the [Interaction Network](https://github.com/KosinskiLab/AlphaPulldown/wiki/Run-AlphaPulldown-Python-Command-Line-Interface#interaction-network) section of the main CLI manual for the full command reference and examples.
+
 # Results table 
 
 Results table:
