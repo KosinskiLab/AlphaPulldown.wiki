@@ -662,11 +662,14 @@ proteinA,4,1-100;proteinB
 * Instead of repeating the protein name for homo-oligomers, specify the number of copies after the protein name (e.g. `proteinB,4` for a tetramer).
 * Combine residue ranges and homooligomer notation for specific predictions (e.g. `proteinA,4,1-100;proteinB`).
 
-If you use `--fold_backend=alphafold3`, you can mix AlphaFold2 `.pkl` feature files with AlphaFold3 `*_data.json` features. To avoid confusion, always use the `.json` suffix for AlphaFold3 features, for example:
+If you use `--fold_backend=alphafold3`, you can mix AlphaFold2 `.pkl` feature files with AlphaFold3 JSON feature files. `create_individual_features.py --data_pipeline=alphafold3` writes one JSON file per input sequence, using names such as `proteinB_af3_input.json`. In `protein_list.txt`, keep the full JSON filename, including the `.json` suffix. Bare names such as `proteinB` are interpreted as AlphaFold2-style pickle features (`proteinB.pkl`), so they will not resolve to `proteinB_af3_input.json`.
 
 ```plaintext
-proteinA;proteinB.json;RNA.json
+proteinA;proteinB_af3_input.json;RNA_af3_input.json
+4Y25_af3_input.json;5T10_af3_input.json
 ```
+
+For AF3 runs, `--monomer_objects_dir` should still point to the directory containing these feature files, i.e. the same directory passed as `--output_dir` during feature generation.
 
 ### Script Execution: Structure Prediction
 
