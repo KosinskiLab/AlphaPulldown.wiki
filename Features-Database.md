@@ -56,14 +56,14 @@ To view the list of available organisms with precomputed feature files, run:
 mc ls embl/alphapulldown/input_features
 ```
 
-Each organism directory contains compressed `.pkl.xz` feature files, named according to their **UniProt ID**.
+Each organism directory has a `features/` subdirectory holding compressed `.pkl.xz` feature files named by **UniProt ID**, each with a `*_feature_metadata_<date>.json.xz` sidecar recording the databases and software used. AlphaPulldown reads the compressed files directly — no need to decompress them.
 
 ## Download specific protein features:
 
 For example, to download the feature file for the protein with UniProt ID Q6BF25 from *Escherichia coli*, use:
 
 ```bash
-mc cp embl/alphapulldown/input_features/Escherichia_coli/Q6BF25.pkl.xz Q6BF25.pkl.xz
+mc cp embl/alphapulldown/input_features/Escherichia_coli/features/Q6BF25.pkl.xz Q6BF25.pkl.xz
 ```
 
 ## Download all features for an organism:
@@ -81,3 +81,25 @@ mc mirror embl/alphapulldown/input_features/Escherichia_coli/ Escherichia_coli/
 ```
 
 This command mirrors the remote directory to your local system, keeping both locations in sync.
+
+# AlphaFold3 features
+
+The database also hosts **AlphaFold3** input features, kept separate from the AlphaFold2 set:
+
+https://alphapulldown.s3.embl.de/input_features_af3/index.html
+
+These are AlphaFold3 JSON inputs (`*_af3_input.json.xz`) with MSAs and templates embedded. The
+AlphaPulldown feature-generation metadata travels *inside* each file, in the `description` field of
+the first polymer entry, so there is no separate metadata sidecar. AlphaPulldown 2.6.2 and later read
+and write these compressed files directly.
+
+```bash
+mc ls embl/alphapulldown/input_features_af3
+mc mirror embl/alphapulldown/input_features_af3/Bacillus_subtilis/features/ Bacillus_subtilis/
+```
+
+| Organism | Features | Contributed by |
+| --- | --- | --- |
+| *Bacillus subtilis* ([UP000001570](https://www.uniprot.org/proteomes/UP000001570)) | 4,274 | Christoph Elfmann, Stülke Lab, Georg-August-Universität Göttingen |
+
+Community contributions are welcome — please get in touch if you have a proteome to share.
