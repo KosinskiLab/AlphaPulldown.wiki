@@ -33,6 +33,35 @@ mamba activate AlphaPulldown
 python -m pip install ".[alphafold2]"
 ```
 
+> [!IMPORTANT]
+> **Patch HHblits before generating AlphaFold2 features.**
+> The `hhsuite` conda package (3.3.0, the newest release) contains a bug that aborts
+> long queries with `MergeMasterSlave: did not find N match states in sequence 1`.
+> HHblits keys its realignment bookkeeping by database entry *name*, but those names
+> are unique only within one database — and AlphaFold searches BFD and UniRef30
+> together, so identically named entries collide. It is deterministic: affected
+> proteins fail the same way on every retry, typically after 1–2 hours.
+> [soedinglab/hh-suite#389](https://github.com/soedinglab/hh-suite/pull/389) fixes it
+> but is unmerged, and master still carries the bug, so build it yourself:
+>
+> ```bash
+> git clone --recursive https://github.com/soedinglab/hh-suite.git
+> cd hh-suite
+> curl -sSL https://github.com/soedinglab/hh-suite/pull/389.diff \
+>   | git apply --exclude=data/test.sh
+> sed -i 's/set(HHSUITE_VERSION_PATCH 0)/set(HHSUITE_VERSION_PATCH 1)/' CMakeLists.txt
+> cmake -B build -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_BUILD_TYPE=Release \
+>   -DCMAKE_INSTALL_PREFIX="$CONDA_PREFIX"
+> cmake --build build -j"$(nproc)" && cmake --install build
+> hhblits -h | head -1      # should print: HHblits 3.3.1
+> ```
+>
+> The version bump to `3.3.1` is deliberate — it makes features generated with the
+> patched binary distinguishable in the recorded metadata. If you would rather not
+> overwrite the conda binary, install it elsewhere and pass
+> `--hhblits_binary_path /path/to/hhblits` to `create_individual_features.py`.
+> The AlphaFold3 pipeline uses jackhmmer/nhmmer instead of HHblits and is unaffected.
+
 Optional sanity check:
 
 ```bash
