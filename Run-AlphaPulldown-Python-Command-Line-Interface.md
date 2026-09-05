@@ -653,6 +653,107 @@ The same pickle-format features as a standard run, but containing only the query
 
 <br>
 
+## 1.6. Local MMseqs2 on a GPU (AlphaFold 3 only)
+
+Section 1.3 uses the ColabFold *remote* MMseqs2 server and produces AlphaFold2 features.
+This is the *local* alternative: MMseqs2 runs on your own hardware against your own
+databases and produces AlphaFold 3 features. It is off by default and needs
+GPU-padded databases you build yourself.
+
+> **Cite:** the ColabFold paper above, and for the GPU implementation:
+> Kallenborn F. et al. GPU-accelerated homology search with MMseqs2.
+
+<details>
+
+### Prepare the databases
+
+Every database must be padded for GPU search, from an existing MMseqs2 database:
+
+```bash
+mmseqs makepaddedseqdb /source/uniref90  /db/mmseqs/uniref90
+mmseqs makepaddedseqdb /source/mgnify    /db/mmseqs/mgnify
+mmseqs makepaddedseqdb /source/small_bfd /db/mmseqs/small_bfd
+mmseqs makepaddedseqdb /source/uniprot   /db/mmseqs/uniprot
+```
+
+Padded databases are also readable by ordinary CPU MMseqs2, so one build serves both
+search modes. Sizing note: peak host RAM tracks the **largest** database, not their
+total, because they are searched one after another.
+
+### Two stages, or one command
+
+The work splits into a search that needs a GPU but no AlphaFold, and a template step
+that needs AlphaFold but no GPU. Run them separately when you want to send them to
+different queues:
+
+```bash
+# GPU: search MMseqs2 and write one reusable MSA bundle per protein
+create_batch_msas.py \
+  --fasta_paths=<a.fasta,b.fasta> \
+  --msa_output_dir=<dir for MSA bundles> \
+  --summary_path=<dir for MSA bundles>/.completed/shard.json \
+  --mmseqs_temp_dir=<fast local scratch> \
+  --mmseqs_batch_max_sequences=256 \
+  --mmseqs_batch_max_residues=100000 \
+  --mmseqs_use_gpu=true \
+  --mmseqs_split_memory_limit=150G \
+  --mmseqs_uniref90_database_path=/db/mmseqs/uniref90 \
+  --mmseqs_uniref90_database_id=uniref90-2022_05 \
+  --mmseqs_mgnify_database_path=/db/mmseqs/mgnify \
+  --mmseqs_mgnify_database_id=mgnify-2022_05 \
+  --mmseqs_small_bfd_database_path=/db/mmseqs/small_bfd \
+  --mmseqs_small_bfd_database_id=small-bfd \
+  --mmseqs_uniprot_database_path=/db/mmseqs/uniprot \
+  --mmseqs_uniprot_database_id=uniprot-2021_04
+
+# CPU: native AF3 template search, writing the standard *_af3_input.json
+finalize_batch_features.py \
+  --fasta_paths=<a.fasta,b.fasta> \
+  --msa_input_dir=<dir for MSA bundles> \
+  --output_dir=<dir to save features> \
+  --data_dir=<path to alphafold databases> \
+  --data_pipeline=alphafold3 \
+  --max_template_date=2050-01-01 \
+  --template_seqres_database_id=<identity of your pdb_seqres> \
+  --template_mmcif_database_id=<identity of your mmcif dir>
+```
+
+`create_batch_features.py` takes the same flags and runs both stages in one process.
+
+Useful to know:
+
+* **`--mmseqs_use_gpu=false`** runs the same search on CPU. Measured ~2.4x slower and
+  ~3.4x more host memory on identical work, but it needs no GPU.
+* **`--mmseqs_split_memory_limit`** should match your allocation. Without it MMseqs2
+  sizes its database splits from the machine's *physical* memory and ignores any cgroup
+  limit, so a large node with a small allocation is killed rather than splitting.
+* A search that finds nothing produces an MSA holding only the query. That is legitimate
+  for an orphan sequence, so it is a warning rather than an error - but a shard where
+  *every* protein comes back query-only fails, because that is what a misconfigured
+  database looks like.
+* MSA bundles are cached and reused. Cache validity depends on the sequence, the MMseqs2
+  build, the search settings, and the database identifiers you supply - so change
+  `--mmseqs_*_database_id` whenever you rebuild a database.
+
+### Comparing against the native pipeline
+
+`compare_msa_backends.py` reports depth, coverage and template counts for two sets of
+AF3 feature artifacts:
+
+```bash
+compare_msa_backends.py \
+  --reference_dir=<features from the native pipeline> \
+  --candidate_dir=<features from MMseqs2> \
+  --output_path=comparison.json
+```
+
+Measured on eight *B. subtilis* proteins against the same four databases, unique-sequence
+recall was 90.2% unpaired and 98.0% paired overall, with identical template counts, but
+54-68% unpaired on the shallowest families. Whether that changes a prediction is not
+established; treat it as a reason to spot-check your own targets.
+
+</details>
+
 # 2. Predict structures (GPU stage)
 
 ## 2.1. Basic run
@@ -1239,6 +1340,69 @@ generate_alphafold_server_json.py \
 ```
 
 If more than 100 combinations are produced, the script writes `af_server_jobs_1.json`, `af_server_jobs_2.json`, etc. Upload each file separately to the AlphaFold Server batch submission page.
+
+## 2.8. Predict several folds in one process
+
+`run_structure_prediction.py` loads the model, compiles it, predicts one fold and exits.
+For many short predictions that setup dominates: on AlphaFold2 a 90-residue monomer
+measured ~605 s, of which only ~46 s was inference and the rest was model loading and
+XLA compilation, repeated for every fold.
+
+`run_structure_prediction_batch.py` keeps one process alive across several folds, so
+that cost is paid once per batch instead of once per fold. Every fold stays independent -
+this is not a way to merge chains into one complex.
+
+<details>
+
+### Input
+
+A JSONL manifest, one line per fold:
+
+```json
+{"job_id": "P0A9N0", "input": "P0A9N0", "output_directory": "out/P0A9N0"}
+{"job_id": "P0AAM3", "input": "P0AAM3", "output_directory": "out/P0AAM3"}
+```
+
+`input` uses the same syntax as `--input` for a single prediction, so complexes and
+ranges work (`proteinA+proteinB`, `proteinC:1-100`). Relative `output_directory` paths
+are resolved against the manifest's own directory, so a manifest and its outputs can be
+moved together.
+
+### Script execution
+
+```bash
+run_structure_prediction_batch.py \
+  --manifest=<manifest.jsonl> \
+  --output_directory=<dir to save predictions> \
+  --data_directory=<path to model weights> \
+  --features_directory=<dir with features> \
+  --fold_backend=alphafold2
+```
+
+Flags otherwise match `run_structure_prediction.py`.
+
+### What to expect
+
+* **Failures are isolated per fold.** A fold with a missing or corrupt feature file is
+  reported and the rest continue; the command exits non-zero with a summary. The limit
+  is ordinary Python exceptions - a native CUDA/XLA abort or a backend left unusable
+  cannot be contained and may stop the batch.
+* **AlphaFold2 compiles per input shape.** Folds of different lengths each trigger a
+  fresh compilation, so a mixed batch saves little. For multimers, padding every fold to
+  one shape with `--desired_num_res` restores the benefit: four dimers of 176/192/225/260
+  residues took 2609 s unpadded and 871 s padded, against 2363 s one fold at a time.
+  `--desired_num_msa` is optional and defaults to each fold's own depth.
+  Padding applies to multimers only.
+* **A persistent compile cache is worth having either way.** Setting
+  `--jax_compilation_cache_dir` took the same AF2 fold from ~605 s to ~174 s even one
+  fold per process. Point it at node-local storage: on some network filesystems XLA's
+  autotune cache write fails with `Device or resource busy` and aborts the process
+  during compilation.
+
+Under AlphaPulldownSnakemake this is all handled by `batch_size` in `config.yaml`; the
+manifest and the padding flags are generated for you.
+
+</details>
 
 # 3. Analysis and Visualization
 

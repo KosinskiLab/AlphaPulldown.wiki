@@ -29,7 +29,7 @@ The AlphaPulldown workflow involves the following 3 steps:
    In this step, AlphaFold searches preinstalled databases using HMMER for each queried protein sequence and calculates multiple sequence alignments (MSAs) for all found homologs. It also searches for homolog structures to use as templates for feature generation. This step only requires CPU.
 
    Customizable options include:
-   * To speed up the search process, [MMSeq2](https://doi.org/10.1038/s41592-022-01488-1) can be used instead of the default HHMER.
+   * To speed up the search process, [MMSeq2](https://doi.org/10.1038/s41592-022-01488-1) can be used instead of the default HHMER — either via the ColabFold remote server, or, for AlphaFold 3, run locally on your own GPU against your own databases.
    * Use custom MSA.
    * Use a custom structural template, including a multimeric one (TrueMultimer mode).
 
@@ -52,6 +52,7 @@ The AlphaPulldown workflow involves the following 3 steps:
    * **All versus all**: AlphaPulldown will generate all possible non-redundant combinations of proteins in the list.
    
    Additionally, AlphaPulldown also allows:
+   * Predict several independent folds in one process, so the model is loaded and compiled once per batch rather than once per fold — worthwhile when many predictions are individually short.
    * Select only region(s) of proteins that you want to predict instead of the full-length sequences.
    * Adjust MSA depth to control the influence of the initial MSA on the final model.
    * Integrate high-throughput crosslinking data with AlphaFold modeling via [AlphaLink2](https://github.com/Rappsilber-Laboratory/AlphaLink2/tree/main).
