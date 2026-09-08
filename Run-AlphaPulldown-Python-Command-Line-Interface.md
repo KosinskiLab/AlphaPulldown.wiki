@@ -486,9 +486,9 @@ output_dir
 
 Proceed to the next step [[2.1 Basic Run](https://github.com/KosinskiLab/AlphaPulldown/wiki/Run-AlphaPulldown-Python-Command-Line-Interface#21-basic-run)](https://github.com/KosinskiLab/AlphaPulldown/wiki/Run-AlphaPulldown-Python-Command-Line-Interface#21-basic-run).
 
-### Run MMseqs2 locally
+### Run MMseqs2 locally with ColabFold databases
 
-AlphaPulldown does **not** provide an interface or code to run MMseqs2 locally, nor will it install MMseqs2 or any other required programs. The user must install MMseqs2, ColabFold databases, ColabFold search, and other required dependencies and run MSA alignments first. An example guide can be found on the [[ColabFold GitHub](https://github.com/sokrypton/ColabFold)](https://github.com/sokrypton/ColabFold).
+For the ColabFold route below, AlphaPulldown does **not** provide an interface or code to run MMseqs2 locally, nor will it install MMseqs2 or any other required programs. (Since 2.8.0 there *is* a built-in local MMseqs2 path for AlphaFold 3 — see [Batched local MMseqs2 (AlphaFold 3)](#batched-local-mmseqs2-alphafold-3) below.) The user must install MMseqs2, ColabFold databases, ColabFold search, and other required dependencies and run MSA alignments first. An example guide can be found on the [[ColabFold GitHub](https://github.com/sokrypton/ColabFold)](https://github.com/sokrypton/ColabFold).
 
 Suppose you have successfully run MMseqs2 locally using the `colab_search` program; it will generate an A3M file for each protein of interest. Then your `output_dir` should look like this:
 
@@ -554,6 +554,92 @@ output_dir
 Proceed to the next step [[2.1 Basic Run](https://github.com/KosinskiLab/AlphaPulldown/wiki/Run-AlphaPulldown-Python-Command-Line-Interface#21-basic-run)](https://github.com/KosinskiLab/AlphaPulldown/wiki/Run-AlphaPulldown-Python-Command-Line-Interface#21-basic-run).
 
 </details>
+
+### Batched local MMseqs2 (AlphaFold 3)
+
+Since 2.8.0 AlphaPulldown can run MMseqs2 itself, against your own databases, as part of
+the AlphaFold 3 feature pipeline — no ColabFold server and no separate `colab_search`
+step. Proteins are split into bounded shards searched with MMseqs2, then a CPU stage
+runs AlphaFold 3's own template search and writes one standard AF3 JSON per chain.
+
+Off by default. AlphaFold 2 feature generation and the remote `--use_mmseqs2` path are
+unchanged.
+
+#### Databases
+
+**Protein — four, padded.** The GPU prefilter needs `makepaddedseqdb` output:
+
+```bash
+mmseqs makepaddedseqdb /source/uniref90 /db/mmseqs/uniref90
+```
+
+**RNA — three, not padded.** A nucleotide search cannot use the GPU prefilter, so plain
+`createdb` is enough: `rfam`, `rnacentral`, `nt_rna`. All three ship with the standard
+AlphaFold 3 download. `scripts/setup_databases.sh --mmseqs --mmseqs-rna` builds both sets.
+
+All three RNA databases are required together — AlphaFold 3 merges them into one unpaired
+MSA, so a subset silently produces a shallower alignment. The MMseqs2 databases are
+**additive**: the native AlphaFold 3 database tree is still required, because finalization
+keeps AF3's own template search.
+
+#### Running it
+
+```bash
+python -m alphapulldown.scripts.create_batch_msas \
+  --fasta_paths complex.fasta --summary_path shard.json --msa_output_dir msas/ \
+  --mmseqs_temp_dir /local-fast-scratch/mmseqs \
+  --mmseqs_uniref90_database_path  /db/mmseqs/uniref90_gpu  --mmseqs_uniref90_database_id  uniref90-2026-08 \
+  --mmseqs_mgnify_database_path    /db/mmseqs/mgnify_gpu    --mmseqs_mgnify_database_id    mgnify-2026-08 \
+  --mmseqs_small_bfd_database_path /db/mmseqs/small_bfd_gpu --mmseqs_small_bfd_database_id small-bfd-2026-08 \
+  --mmseqs_uniprot_database_path   /db/mmseqs/uniprot_gpu   --mmseqs_uniprot_database_id   uniprot-2026-08
+```
+
+Then `finalize_batch_features.py` as usual. Add `--mmseqs_rfam_database_path`,
+`--mmseqs_rnacentral_database_path` and `--mmseqs_nt_rna_database_path` for RNA chains.
+Which flags are required depends on what the FASTA contains, so a protein-only shard
+needs no RNA databases and vice versa.
+
+Under Snakemake this is all driven by `mmseqs2_features` in `config/config.yaml`; see the
+[README](https://github.com/KosinskiLab/AlphaPulldownSnakemake#batched-local-mmseqs2-gpu-features-alphafold-3).
+
+#### RNA chains
+
+An AlphaFold 3 RNA chain gets one unpaired MSA and nothing else — no paired MSA, no
+templates, since AlphaFold 3 pairs and templates protein chains only.
+
+- **Alphabet.** AlphaFold 3 tokenises RNA over `A/C/G/U`; anything else becomes the
+  unknown nucleotide. Give queries as RNA (`U`, not `T`) — a `T` is rejected rather than
+  guessed at.
+- **RNA runs on CPU** regardless of the GPU setting, because the prefilter needs a padded
+  protein database.
+- DNA is not supported by this path.
+
+#### How the MSAs compare to jackhmmer
+
+MMseqs2 has been used to build AlphaFold MSAs for years (ColabFold does exactly this), but
+it is not the *same* search. Measured on eight *B. subtilis* proteins, MMseqs2 reached
+about 90% of jackhmmer's unpaired depth overall and 54–68% on the shallowest families.
+
+Whether that costs prediction accuracy is untested. `compare_msa_backends.py` reports
+recall, precision, Jaccard and Neff against a native run, so you can check your own
+targets rather than trusting a single benchmark.
+
+#### Tuning and caveats
+
+- Ampere or newer GPUs give full performance; Turing works at reduced speed. Databases
+  larger than VRAM stream from host RAM, which is slower. Put databases and `temp_dir` on
+  fast local storage.
+- Both prediction images bundle the same pinned MMseqs2 build at `/opt/mmseqs/bin/mmseqs`,
+  the only supported `binary_path`.
+- Cache identity covers the binary, database identifiers, hit limits, E-value and the
+  template cutoff, so changing provenance schedules fresh outputs.
+- MMseqs2 can crash (SIGSEGV) on particular RNA queries against `nt_rna` while succeeding
+  for the same query on smaller databases. That is an upstream fault; the error names the
+  chain and says retrying will not help.
+
+### Next step
+
+Proceed to [2.1 Basic Run](https://github.com/KosinskiLab/AlphaPulldown/wiki/Run-AlphaPulldown-Python-Command-Line-Interface#21-basic-run).
 
 ## 1.4. Run with custom templates (TrueMultimer)
 
