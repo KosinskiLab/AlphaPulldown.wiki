@@ -1,6 +1,6 @@
 Instead of generating feature files locally, you can download them from the **AlphaPulldown Features Database**, which contains precomputed protein **features for major model organisms**.
 
-You can browse the full list and download individual features at https://alphapulldown.s3.embl.de/index.html or https://s3.embl.de/alphapulldown/index.html. 
+You can browse the full list and download individual features at https://s3.embl.de/alphapulldown/index.html. 
 
 
 # Installation
@@ -86,7 +86,7 @@ This command mirrors the remote directory to your local system, keeping both loc
 
 The database also hosts **AlphaFold3** input features, kept separate from the AlphaFold2 set:
 
-https://alphapulldown.s3.embl.de/input_features_af3/index.html
+https://s3.embl.de/alphapulldown/input_features_af3/index.html
 
 These are AlphaFold3 JSON inputs (`*_af3_input.json.xz`) with MSAs and templates embedded. The
 AlphaPulldown feature-generation metadata travels *inside* each file, in the `description` field of

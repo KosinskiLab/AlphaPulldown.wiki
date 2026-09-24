@@ -6,7 +6,7 @@ Although it is recommended to use AlphaPulldown via **Snakemake pipeline**, it i
 
 For contributors and maintainers, there is now a dedicated [**Testing**](https://github.com/KosinskiLab/AlphaPulldown/wiki/Testing) page describing the test layout, CI jobs, coverage reporting, and recommended local commands.
 
-To enable faster usage and avoid redundant feature recalculations, we have developed a [public database](https://alphapulldown.s3.embl.de/index.html) containing precomputed features for all major model organisms. You can browse the full list and download individual features at https://alphapulldown.s3.embl.de/index.html or https://s3.embl.de/alphapulldown/index.html. 
+To enable faster usage and avoid redundant feature recalculations, we have developed a [public database](https://s3.embl.de/alphapulldown/index.html) containing precomputed features for all major model organisms. You can browse the full list and download individual features at https://s3.embl.de/alphapulldown/index.html. 
 
 For more details, [click here](https://github.com/KosinskiLab/AlphaPulldown/blob/main/README.md#features-database).
 
