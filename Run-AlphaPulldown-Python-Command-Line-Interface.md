@@ -488,7 +488,7 @@ Proceed to the next step [[2.1 Basic Run](https://github.com/KosinskiLab/AlphaPu
 
 ### Run MMseqs2 locally with ColabFold databases
 
-For the ColabFold route below, AlphaPulldown does **not** provide an interface or code to run MMseqs2 locally, nor will it install MMseqs2 or any other required programs. (Since 2.8.0 there *is* a built-in local MMseqs2 path for AlphaFold 3 — see [Batched local MMseqs2 (AlphaFold 3)](#batched-local-mmseqs2-alphafold-3) below.) The user must install MMseqs2, ColabFold databases, ColabFold search, and other required dependencies and run MSA alignments first. An example guide can be found on the [[ColabFold GitHub](https://github.com/sokrypton/ColabFold)](https://github.com/sokrypton/ColabFold).
+For the ColabFold route below, AlphaPulldown does **not** provide an interface or code to run MMseqs2 locally, nor will it install MMseqs2 or any other required programs. (AlphaPulldown also has a built-in local MMseqs2 path, for AlphaFold 3 since 2.8.0 and AlphaFold 2 since 2.9.0 — see [Batched local MMseqs2 (AlphaFold 2 and 3)](#batched-local-mmseqs2-alphafold-2-and-3) below.) The user must install MMseqs2, ColabFold databases, ColabFold search, and other required dependencies and run MSA alignments first. An example guide can be found on the [[ColabFold GitHub](https://github.com/sokrypton/ColabFold)](https://github.com/sokrypton/ColabFold).
 
 Suppose you have successfully run MMseqs2 locally using the `colab_search` program; it will generate an A3M file for each protein of interest. Then your `output_dir` should look like this:
 
@@ -555,15 +555,15 @@ Proceed to the next step [[2.1 Basic Run](https://github.com/KosinskiLab/AlphaPu
 
 </details>
 
-### Batched local MMseqs2 (AlphaFold 3)
+### Batched local MMseqs2 (AlphaFold 2 and 3)
 
-Since 2.8.0 AlphaPulldown can run MMseqs2 itself, against your own databases, as part of
-the AlphaFold 3 feature pipeline — no ColabFold server and no separate `colab_search`
-step. Proteins are split into bounded shards searched with MMseqs2, then a CPU stage
-runs AlphaFold 3's own template search and writes one standard AF3 JSON per chain.
+AlphaPulldown can run MMseqs2 itself, against your own databases (AlphaFold 3 since 2.8.0,
+AlphaFold 2 since 2.9.0) — no ColabFold server and no separate `colab_search` step.
+Proteins are split into bounded shards searched with MMseqs2, then a CPU stage runs the
+backend's own template search and writes one standard AF3 JSON per chain, or one
+AlphaFold 2 feature pickle.
 
-Off by default. AlphaFold 2 feature generation and the remote `--use_mmseqs2` path are
-unchanged.
+Off by default. The remote `--use_mmseqs2` path is unchanged.
 
 #### Databases
 
@@ -594,13 +594,18 @@ python -m alphapulldown.scripts.create_batch_msas \
   --mmseqs_uniprot_database_path   /db/mmseqs/uniprot_gpu   --mmseqs_uniprot_database_id   uniprot-2026-08
 ```
 
-Then `finalize_batch_features.py` as usual. Add `--mmseqs_rfam_database_path`,
+Then `finalize_batch_features.py` as usual. For AlphaFold 2, pass `--data_pipeline alphafold2`
+to it: it writes the `<name>.pkl` the AlphaFold 2 backend reads, with templates from the
+AlphaFold 2 database tree (hmmsearch, or hhsearch against PDB70 with `--use_hhsearch`). The
+MSA recipe is AlphaFold 2's `reduced_dbs` set, without the BFD/UniRef30 HHblits arm; see
+[docs/mmseqs2_rna.md](https://github.com/KosinskiLab/AlphaPulldown/blob/main/docs/mmseqs2_rna.md#alphafold-2).
+Add `--mmseqs_rfam_database_path`,
 `--mmseqs_rnacentral_database_path` and `--mmseqs_nt_rna_database_path` for RNA chains.
 Which flags are required depends on what the FASTA contains, so a protein-only shard
 needs no RNA databases and vice versa.
 
 Under Snakemake this is all driven by `mmseqs2_features` in `config/config.yaml`; see the
-[README](https://github.com/KosinskiLab/AlphaPulldownSnakemake#batched-local-mmseqs2-gpu-features-alphafold-3).
+[README](https://github.com/KosinskiLab/AlphaPulldownSnakemake#batched-local-mmseqs2-features-alphafold-2-and-3).
 
 #### RNA chains
 
@@ -612,7 +617,7 @@ templates, since AlphaFold 3 pairs and templates protein chains only.
   guessed at.
 - **RNA runs on CPU** regardless of the GPU setting, because the prefilter needs a padded
   protein database.
-- DNA is not supported by this path.
+- DNA is not supported by this path, and AlphaFold 2 has no RNA MSA features.
 
 #### How the MSAs compare to jackhmmer
 
@@ -620,7 +625,9 @@ MMseqs2 has been used to build AlphaFold MSAs for years (ColabFold does exactly 
 it is not the *same* search. Measured on eight *B. subtilis* proteins, MMseqs2 reached
 about 90% of jackhmmer's unpaired depth overall and 54–68% on the shallowest families.
 
-Whether that costs prediction accuracy is untested. `compare_msa_backends.py` reports
+For AlphaFold 3, whether that costs prediction accuracy is untested. For AlphaFold 2,
+against native `reduced_dbs` features on 12 heterodimers released after AF2-multimer's
+training cutoff, top-ranked DockQ averaged 0.56 against 0.59. `compare_msa_backends.py` reports
 recall, precision, Jaccard and Neff against a native run, so you can check your own
 targets rather than trusting a single benchmark.
 
@@ -739,12 +746,12 @@ The same pickle-format features as a standard run, but containing only the query
 
 <br>
 
-## 1.6. Local MMseqs2 on a GPU (AlphaFold 3 only)
+## 1.6. Local MMseqs2 on a GPU (AlphaFold 2 and 3)
 
 Section 1.3 uses the ColabFold *remote* MMseqs2 server and produces AlphaFold2 features.
 This is the *local* alternative: MMseqs2 runs on your own hardware against your own
-databases and produces AlphaFold 3 features. It is off by default and needs
-GPU-padded databases you build yourself.
+databases and produces AlphaFold 3 features, or AlphaFold 2 feature pickles. It is off by
+default and needs GPU-padded databases you build yourself.
 
 > **Cite:** the ColabFold paper above, and for the GPU implementation:
 > Kallenborn F. et al. GPU-accelerated homology search with MMseqs2.
@@ -804,7 +811,10 @@ finalize_batch_features.py \
   --template_mmcif_database_id=<identity of your mmcif dir>
 ```
 
-`create_batch_features.py` takes the same flags and runs both stages in one process.
+For AlphaFold 2, run the second step with `--data_pipeline=alphafold2`: it writes
+`<name>.pkl` with templates from the AlphaFold 2 database tree.
+`create_batch_features.py` takes the same flags and runs both stages in one process
+(AlphaFold 3 only).
 
 Useful to know:
 
@@ -824,7 +834,7 @@ Useful to know:
 ### Comparing against the native pipeline
 
 `compare_msa_backends.py` reports depth, coverage and template counts for two sets of
-AF3 feature artifacts:
+AF3 feature artifacts (add `--artifact_format=af2_pickle` to compare AlphaFold 2 pickles):
 
 ```bash
 compare_msa_backends.py \
@@ -920,6 +930,12 @@ Explanation of arguments:
 >
 > **AlphaLink weights**: For the AlphaLink backend, `--data_directory` (in `run_structure_prediction.py`) or `--alphalink_weight` (in `run_multimer_jobs.py`) can point to either a directory containing weights files or a specific weights file (e.g. `AlphaLink-Multimer_SDA_v3.pt`).
 
+> [!TIP]
+> **Faster inference.** On NVIDIA GPUs of compute capability 8.0 or newer, add
+> `--fast_kernels=auto` for fused GPU kernels: about 2x faster AlphaFold 2-Multimer and
+> 1.1-2x faster AlphaFold 3. Compiled models are cached on disk by default, so repeated
+> runs skip most of the compilation. Both need AlphaPulldown 2.10.0 or newer.
+
 <details>
 <summary>
 Full list of arguments (FLAGS):
@@ -927,7 +943,7 @@ Full list of arguments (FLAGS):
 
 * `--data_dir`: Path to params directory
 * `--[no]dry_run`: Report number of jobs that would be run and exit without running them. Default is `False`.
-* `--fold_backend`: Folding backend that should be used for structure prediction (default: `'alphafold2'`). Accepted values: `alphafold2`, `alphafold3`, `alphalink`, `unifold`.
+* `--fold_backend`: Folding backend that should be used for structure prediction (default: `'alphafold2'`). Accepted values: `alphafold2`, `alphafold3`, `alphalink`. (`unifold` is disabled.)
 * `--job_index`: Index of sequence in the FASTA file, starting from 1 (an integer)
 * `--mode`: `<pulldown|all_vs_all|homo-oligomer|custom>`: choose the mode of running multimer jobs (default: `'pulldown'`)
 * `--models_to_relax`: `<None|All|Best>`: which models to relax. Default is `None`, meaning no model will be relaxed
@@ -935,11 +951,11 @@ Full list of arguments (FLAGS):
 * `--oligomer_state_file`: Path to oligomer state files
 * `--output_path`: Output directory where the region data is going to be stored
 * `--protein_lists`: Protein list files (a comma-separated list)
-* `--unifold_model_name`: `<multimer_af2|multimer_ft|multimer|multimer_af2_v3|multimer_af2_model45_v3>`: choose UniFold model structure (default: `'multimer_af2'`)
-* `--unifold_param`: Path to UniFold neural network weights
+* `--unifold_model_name` (UniFold is disabled): `<multimer_af2|multimer_ft|multimer|multimer_af2_v3|multimer_af2_model45_v3>`: choose UniFold model structure (default: `'multimer_af2'`)
+* `--unifold_param`: Path to UniFold neural network weights (UniFold is disabled)
 * `--alphalink_weight`: Path to AlphaLink neural network weights (for `run_multimer_jobs.py` only)
 * `--[no]use_alphalink`: Whether AlphaLink models are going to be used. Default is `False`. Note: this flag is deprecated. Use `--fold_backend=alphalink` instead.
-* `--[no]use_unifold`: Whether UniFold models are going to be used. Default is `False`
+* `--[no]use_unifold`: Whether UniFold models are going to be used. Default is `False`. UniFold is disabled; the flag fails with an explanation.
 
 `alphapulldown.scripts.run_structure_prediction`:
 
@@ -950,9 +966,11 @@ Full list of arguments (FLAGS):
 * `--description_file`: Path to the text file with multimeric template instruction
 * `--desired_num_msa`: A desired number of MSA rows to pad
 * `--desired_num_res`: A desired number of residues to pad
+* `--fast_kernels`: `<off|on|auto>`: fused GPU kernels for AlphaFold 2-Multimer and AlphaFold 3 on NVIDIA GPUs of compute capability 8.0+ (default: `off`). `auto` falls back to the standard code where the GPU cannot run them; `inference_kernels.json` records what ran. Also forwarded by `run_multimer_jobs.py`. AF2 pip installs need `pip install "alphapulldown[fast-kernels]"`
 * `--features_directory`: Path to computed monomer features; repeat this option to specify a list of values
-* `--fold_backend`: Folding backend that should be used for structure prediction (default: `'alphafold2'`). Accepted values: `alphafold2`, `alphafold3`, `alphalink`, `unifold`.
+* `--fold_backend`: Folding backend that should be used for structure prediction (default: `'alphafold2'`). Accepted values: `alphafold2`, `alphafold3`, `alphalink`. (`unifold` is disabled.)
 * `-i,--input`: Folds in format `[fasta_path:number:start-stop],`; repeat this option to specify a list of values
+* `--jax_compilation_cache_dir`: Directory for JAX's persistent compile cache, so a new process loads compiled models instead of compiling them again (default: `$JAX_COMPILATION_CACHE_DIR`, else `~/.cache/alphapulldown/jax_compilation_cache`, kept under 10 GB). `none` turns it off. Also forwarded by `run_multimer_jobs.py`
 * `--model_names`: Names of models to use, e.g. `model_2_multimer_v3` (default: all models)
 * `--model_preset`: `<monomer|monomer_casp14|monomer_ptm|multimer>`: choose preset model configuration
 * `--msa_depth`: Number of sequences to use from the MSA
