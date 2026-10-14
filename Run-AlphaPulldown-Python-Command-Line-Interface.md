@@ -959,10 +959,13 @@ Full list of arguments (FLAGS):
 
 `alphapulldown.scripts.run_structure_prediction`:
 
+* `--[no]allow_resume`: Resume what an interrupted run left in the output directory (default: `True`). A finished fold is skipped; AlphaFold 2 continues from its last finished model and relaxation, AlphaFold 3 (from 2.11.0) from its last finished seed. Pass `--allow_resume=False` to predict everything again.
 * `--[no]benchmark`: Run multiple JAX model evaluations to obtain a timing that excludes compilation time, which should be more indicative of the time required for inferencing many proteins
 * `--[no]compress_result_pickles`: Whether the result pickles are going to be gzipped. Default is `False`
 * `--crosslinks`: Path to crosslink information pickle for AlphaLink
 * `--data_directory`: Path to directory containing model weights and parameters (for AlphaLink2, this should point to the AlphaLink weights file when using `--fold_backend=alphalink`)
+* `--[no]debug_msas`: Write the MSAs the model is given, translated or processed, to each fold's `debug/` directory. Default is `False`
+* `--[no]debug_templates`: Write the templates the model is given to each fold's `debug/templates/` directory. Default is `False`
 * `--description_file`: Path to the text file with multimeric template instruction
 * `--desired_num_msa`: A desired number of MSA rows to pad
 * `--desired_num_res`: A desired number of residues to pad
@@ -1006,7 +1009,14 @@ The `run_multimer_jobs.py` script generates a set of directories for each specif
     confidence_model_{1,2,3,4,5}.json
     pae_model_{1,2,3,4,5}_ptm_pred_0.json
     unrelaxed_model_{1,2,3,4,5}_*.pdb
+    alphapulldown/
+        prediction.json
+        inference_kernels.json
+        feature_metadata/
+    debug/
 ```
+
+From 2.11.0, AlphaPulldown keeps its own files in two subdirectories beside AlphaFold's outputs. `alphapulldown/` holds the record `--allow_resume` reads (`prediction.json`), which kernels ran (`inference_kernels.json`), and the feature metadata of the inputs (`feature_metadata/`), which the ModelCIF files cite. `debug/` appears only with `--debug_msas` or `--debug_templates`. Earlier versions wrote these files at the top of the directory.
 
 Please refer to the [[AlphaFold manual](https://github.com/google-deepmind/alphafold)](https://github.com/google-deepmind/alphafold) for more details on output files.
 
