@@ -1,3 +1,9 @@
+# AlphaJudge reports
+
+AlphaPulldownSnakemake 2.11.1 pins `analysis_container` to `docker://kosinskilab/alphajudge:1.4.5`. Recursive reports inherit `analyze_structure_arguments`, preserving per-fold all-model tables and allowing cache reuse across cluster nodes. A mapping in `recursive_report_arguments` adds or overrides flags; a list or string is used as written.
+
+`recursive_report_threads` defaults to 8 and supplies AlphaJudge's `--cores` unless explicitly set. Report memory uses the actual fold lengths, including staged FASTA and AF3 JSON inputs, estimates one largest fold plus typical folds for the other workers, increases by 1.5 on each retry, and respects `max_mem_mb`.
+
 # Jupyter notebook
 
 Jupyter notebook `output.ipynb` is

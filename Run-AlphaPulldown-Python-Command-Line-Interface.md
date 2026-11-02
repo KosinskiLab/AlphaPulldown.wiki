@@ -265,6 +265,8 @@ create_individual_features.py \
 * Instead of `<dir to save the output objects>` provide a path to the output directory, where your features files will be saved.<br>
 * A date in the flag `--max_template_date` is needed to restrict the search of protein structures that are deposited before the indicated date. Unless the date is later than the date of your local genomic database's last update, the script will search for templates among all available structures.
 
+From AlphaPulldown 2.11.1, feature searches accept `--msa_tools_n_cpu` for AlphaFold 2 and `--jackhmmer_n_cpu`, `--nhmmer_n_cpu` and `--hmmsearch_n_cpu` for AlphaFold 3. Each defaults to 8 CPUs per search; `--hmmsearch_n_cpu=0` selects serial search. AlphaFold 3 can run four protein searches or three RNA searches concurrently, so allocate enough total job CPUs. In Snakemake, set these under `create_feature_arguments` and set the total allocation with `feature_threads`. Both prediction images include the patched HMMER build.
+
 Features calculation script `create_individual_features.py` has several optional FLAGS:
 
 <details>
