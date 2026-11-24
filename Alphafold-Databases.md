@@ -38,5 +38,18 @@ alphafold_database/                             # Total: ~ 2.2 TB (download: 438
 > [!NOTE] 
 > Since the local installation of all genetic databases is space-consuming, you can alternatively use the [remotely-run MMseqs2 and ColabFold databases](https://github.com/sokrypton/ColabFold). Follow the corresponding [instructions](https://github.com/KosinskiLab/AlphaPulldown/tree/main?tab=readme-ov-file#13-run-using-mmseqs2-and-colabfold-databases-faster). However, for **AlphaPulldown** to function, you must download the parameters stored in the `params/` directory of the AlphaFold database by downloading and executing this script: https://github.com/google-deepmind/alphafold/blob/main/scripts/download_alphafold_params.sh
 
+Starting with AlphaPulldown 2.11.2, feature metadata records only the databases selected for the search mode. UniProt and UniRef90 releases come from resolved versioned filenames or an explicit manifest; generic filenames and filesystem modification dates cannot establish a release. Unrecoverable releases remain unknown. Reusing MSAs or updating templates preserves their original provenance and clears unsupported legacy release claims.
+
+For a new, verified database download, register its release before generating features:
+
+```bash
+python -m alphapulldown.scripts.create_database_metadata \
+  /databases/uniprot/2024_04/uniprot.fasta \
+  --database UniProt --version 2024_04 \
+  --source-url 'https://your-archive.example/uniprot/2024_04/uniprot.fasta'
+```
+
+Replace the example URL with the actual source, use `--database UniRef90` for UniRef90, and add `--release-date YYYY-MM-DD` only when established by upstream records. Run this one-time hashing operation in a compute allocation on shared clusters. Do not assign a guessed release to an old download. See [database provenance](https://github.com/KosinskiLab/AlphaPulldown/blob/2.11.2/docs/database_provenance.md) for manifest checks and reused-feature metadata.
+
 <br>
 <br>
